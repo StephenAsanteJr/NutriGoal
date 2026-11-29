@@ -15,6 +15,8 @@ export type SilhouetteShape = {
   heightPx: number;
   /** Clothing shapes fitted to this body (drawn clipped to `body`). */
   top: string;
+  tee: string; // crew-neck T-shirt for this body (any outfit can use it)
+  tank: string; // athletic tank for this body
   shorts: string;
   feet: { cx: number; cy: number; rx: number; ry: number }[];
 };
@@ -173,6 +175,8 @@ export function silhouette(opts: {
 
   return {
     top: polygon(toPx(mirror(m ? teeHalf : tankHalf))),
+    tee: polygon(toPx(mirror(teeHalf))),
+    tank: polygon(toPx(mirror(tankHalf))),
     shorts: polygon(toPx(mirror(m ? shortsMale : shortsFemale))),
     feet: [-1, 1].map((side) => ({
       cx: VIEW.centerX + side * (ankleOut + 0.004) * H,

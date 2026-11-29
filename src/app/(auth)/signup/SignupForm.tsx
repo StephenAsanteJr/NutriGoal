@@ -21,15 +21,28 @@ export function SignupForm({ referral = "", org }: { referral?: string; org?: { 
       <Field label="Password" name="password" error={fe.password} hint="At least 8 characters.">
         <input id="password" name="password" type="password" autoComplete="new-password" className="input" aria-invalid={!!fe.password} required />
       </Field>
-      <div>
-        <label className="flex items-start gap-3 text-sm text-slate">
-          <input type="checkbox" name="consent" className="mt-0.5 h-4 w-4 accent-bcg-deep" />
-          <span>
-            I agree that NutriGoal clinicians may review the health information I share to answer my tickets. NutriGoal never sells
-            individual health data.
-          </span>
-        </label>
-        {fe.consent && <p className="field-error">{fe.consent}</p>}
+      <div className="space-y-3">
+        <div>
+          <label className="flex items-start gap-3 text-sm text-slate">
+            <input type="checkbox" name="consent" className="mt-0.5 h-4 w-4 accent-bcg-deep" />
+            <span>
+              I agree to the <a href="/legal/terms" target="_blank" className="link">Terms of Service</a> (including binding individual arbitration and the
+              class-action waiver) and the <a href="/legal/member" target="_blank" className="link">Member Terms</a>, and I have read the{" "}
+              <a href="/legal/privacy" target="_blank" className="link">Privacy Policy</a> and <a href="/legal/cookies" target="_blank" className="link">Cookie Policy</a>.
+            </span>
+          </label>
+          {fe.consent && <p className="field-error">{fe.consent}</p>}
+        </div>
+        <div>
+          <label className="flex items-start gap-3 text-sm text-slate">
+            <input type="checkbox" name="health_consent" className="mt-0.5 h-4 w-4 accent-bcg-deep" />
+            <span>
+              I have read the <a href="/legal/consent" target="_blank" className="link">Member Consent Form</a> and consent to receive nutrition guidance
+              from licensed clinicians who review the health information I share. I am 18 or older, and I understand NutriGoal is not for emergencies.
+            </span>
+          </label>
+          {fe.health_consent && <p className="field-error">{fe.health_consent}</p>}
+        </div>
       </div>
       {org && (
         <label className="flex items-start gap-3 rounded-[3px] border border-bcg-deep/30 bg-bcg-tint/50 p-3 text-sm text-slate">

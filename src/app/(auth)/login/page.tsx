@@ -36,6 +36,7 @@ export default async function LoginPage(props: PageProps<"/login">) {
         <div className="text-xs font-bold uppercase tracking-wider text-muted">New to NutriGoal?</div>
         <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
           <Link href="/signup?role=member" className="btn-outline !px-3 !py-2 text-xs">Sign up as a member</Link>
+          <Link href="/signup?role=member&path=org" className="btn-outline !px-3 !py-2 text-xs">Join through my organization</Link>
           <Link href="/signup?role=clinician" className="btn-outline !px-3 !py-2 text-xs">Join as a clinician</Link>
           <Link href="/signup?role=org" className="btn-outline !px-3 !py-2 text-xs">Set up an organization</Link>
           <Link href="/signup?role=manager" className="btn-outline !px-3 !py-2 text-xs">Join NutriGoal management</Link>

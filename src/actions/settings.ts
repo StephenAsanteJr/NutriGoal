@@ -1,5 +1,6 @@
 "use server";
 
+import { parseFeatures } from "@/lib/avatar-art";
 import { revalidatePath } from "next/cache";
 import { db, nowIso } from "@/lib/db";
 import { requireMember } from "@/lib/auth";
@@ -72,6 +73,8 @@ export async function saveMemberSettings(_: SimpleState, fd: FormData): Promise<
     if (HAIR_COLORS.some((c) => c.id === color)) patch.hair_color = color;
     const facial = String(fd.get("facial_hair") ?? "");
     if (FACIAL_HAIR.some((f) => f.id === facial)) patch.facial_hair = facial as FacialHairId;
+    const avatar = fd.get("avatar_json");
+    if (typeof avatar === "string" && avatar) patch.avatar_json = JSON.stringify(parseFeatures(avatar, profile.sex === "male" ? "male" : "female"));
     const scanBf = num(fd, "scan_body_fat");
     if (scanBf != null && !Number.isNaN(scanBf) && !profile.body_fat_pct && scanBf >= 3 && scanBf <= 70) {
       db().prepare("UPDATE profiles SET body_fat_pct = ?, updated_at = ? WHERE user_id = ?").run(scanBf, nowIso(), user.id);

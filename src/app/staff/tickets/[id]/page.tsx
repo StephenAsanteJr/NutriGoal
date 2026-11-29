@@ -172,7 +172,7 @@ export default async function StaffTicket(props: PageProps<"/staff/tickets/[id]"
           <Link href={`/staff/members/${member.id}`} className="link text-sm">Full profile →</Link>
         </div>
         {input ? (
-          <BuildPanel name={member.name} memberId={memberCode(member.id)} input={input} units={profile!.unit_system} medicationStage={profile!.medication_stage} source={profile!.source} updatedAt={profile!.updated_at} look={lookFrom(getSettings(member.id))} />
+          <BuildPanel name={member.name} memberId={memberCode(member.id)} input={input} units={profile!.unit_system} medicationStage={profile!.medication_stage} source={profile!.source} updatedAt={profile!.updated_at} look={lookFrom(getSettings(member.id), input?.sex)} />
         ) : (
           <Alert tone="warn">This member hasn&apos;t completed their build.</Alert>
         )}

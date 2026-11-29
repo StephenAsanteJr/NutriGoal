@@ -60,7 +60,7 @@ export default function NewTicket() {
               }}
             />
           )}
-          <Bubble size={130} label="Pay & submit" icon="💳" color={C.ink} sublabel="$19.99 or membership" onPress={() => openWeb(call, `/tickets/new?draft=${draft.id}`).catch(() => setError("Couldn't open checkout."))} />
+          <Bubble size={130} label="Pay & submit" icon="💳" color={C.ink} sublabel="$29.99 or membership" onPress={() => openWeb(call, `/tickets/new?draft=${draft.id}`).catch(() => setError("Couldn't open checkout."))} />
         </BubbleCluster>
         <Body muted>Payment opens NutriGoal&apos;s secure checkout on the web (Stripe), already signed in. Come back here to follow your ticket.</Body>
         <Button label="View my tickets" kind="ghost" onPress={() => router.replace("/tickets")} />

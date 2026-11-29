@@ -40,7 +40,7 @@ async function finish(req: Request, provider: string, params: URLSearchParams) {
     return Response.redirect(`${pending.mobile}${pending.mobile.includes("?") ? "&" : "?"}code=${encodeURIComponent(oneTime)}`, 302);
   }
   await createSession(user.id);
-  return redirectTo(req, resolved.created ? "/onboarding" : pending.next || homeFor(user));
+  return redirectTo(req, resolved.created ? (pending.next.startsWith("/join/") ? pending.next : "/onboarding") : pending.next || homeFor(user));
 }
 
 export async function GET(req: Request, ctx: RouteContext<"/auth/oauth/[provider]/callback">) {

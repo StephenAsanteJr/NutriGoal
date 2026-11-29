@@ -15,8 +15,8 @@ export default function Index() {
   return token ? <Redirect href="/home" /> : <SignIn />;
 }
 
-function openSignup(role: "member" | "clinician" | "org" | "manager") {
-  const url = `${apiBase()}/signup?role=${role}`;
+function openSignup(role: "member" | "clinician" | "org" | "manager", extra = "") {
+  const url = `${apiBase()}/signup?role=${role}${extra}`;
   if (Platform.OS === "web") globalThis.open?.(url, "_blank");
   else WebBrowser.openBrowserAsync(url);
 }
@@ -113,9 +113,10 @@ function SignIn() {
 
       <SectionLabel>New to NutriGoal? Sign up as a…</SectionLabel>
       <RowGroup>
-        <Row icon="person-add" tone="green" title="Member" subtitle="Get a written plan for one goal at a time" onPress={() => openSignup("member")} />
+        <Row icon="person-add" tone="green" title="Member" subtitle="Signing up on my own" onPress={() => openSignup("member")} />
+        <Row icon="people" tone="green" title="Member through my organization" subtitle="My employer, health plan or school offers NutriGoal" onPress={() => openSignup("member", "&path=org")} />
         <Row icon="medkit" tone="green" title="Clinician" subtitle="MD, DO, dietitian or nutritionist" onPress={() => openSignup("clinician")} />
-        <Row icon="business" tone="green" title="Organization" subtitle="Employers, health plans and schools" onPress={() => openSignup("org")} />
+        <Row icon="business" tone="green" title="Organization" subtitle="Champion your people's health, starting with nutrition" onPress={() => openSignup("org")} />
         <Row icon="clipboard" tone="red" title="NutriGoal management" subtitle="Run NutriGoal itself" onPress={() => openSignup("manager")} />
       </RowGroup>
       <View style={{ marginTop: 12, gap: 6 }}>

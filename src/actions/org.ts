@@ -15,23 +15,21 @@ const settingsSchema = z.object({
   name: z.string().trim().min(2, "Enter the organization's name.").max(120),
   industry: z.enum(INDUSTRIES),
   eligible: z.coerce.number().int("Whole number, please.").min(1, "At least 1.").max(2_000_000),
-  plan: z.enum(TIERS.map((t) => t.id) as [string, ...string[]]),
 });
 
-/** Organizational manager: update the organization's details and requested plan. */
+/** Organizational manager: update the organization's details. Plans change only through a quote. */
 export async function updateOrgSettings(_: OrgFormState, fd: FormData): Promise<OrgFormState> {
   const user = await requireOrgManager();
   const org = getOrgForManager(user.id);
   if (!org) return { error: "No organization found for this account." };
-  const parsed = settingsSchema.safeParse({ name: fd.get("name"), industry: fd.get("industry"), eligible: fd.get("eligible"), plan: fd.get("plan") });
+  const parsed = settingsSchema.safeParse({ name: fd.get("name"), industry: fd.get("industry"), eligible: fd.get("eligible") });
   if (!parsed.success) {
     const fieldErrors: Record<string, string> = {};
     for (const i of parsed.error.issues) fieldErrors[String(i.path[0])] ??= i.message;
     return { fieldErrors };
   }
   const d = parsed.data;
-  db().prepare("UPDATE organizations SET name = ?, industry = ?, eligible_count = ?, plan = ? WHERE id = ?").run(d.name, d.industry, d.eligible, d.plan, org.id);
-  if (d.plan !== org.plan) notifyManagement("Enterprise plan change", `${d.name} switched to the ${TIERS.find((t) => t.id === d.plan)?.name} plan.`);
+  db().prepare("UPDATE organizations SET name = ?, industry = ?, eligible_count = ? WHERE id = ?").run(d.name, d.industry, d.eligible, org.id);
   revalidatePath("/org", "layout");
   return { ok: "Saved." };
 }
@@ -82,9 +80,4 @@ export async function manageOrganization(fd: FormData) {
   const admins = db().prepare("SELECT user_id FROM org_admins WHERE org_id = ?").all(id) as { user_id: string }[];
   for (const a of admins) notify(a.user_id, "Your NutriGoal plan was updated", `Status: ${status || "unchanged"}. Plan: ${TIERS.find((t) => t.id === plan)?.name ?? "unchanged"}.`, "/org/plan");
   revalidatePath("/staff/organizations");
-}
-
-function notifyManagement(title: string, body: string) {
-  const managers = db().prepare("SELECT id FROM users WHERE role = 'manager' AND staff_status = 'active'").all() as { id: string }[];
-  for (const m of managers) notify(m.id, title, body, "/staff/organizations");
 }

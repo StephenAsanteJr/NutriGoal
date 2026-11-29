@@ -6,6 +6,7 @@ import { getProfile, getSettings, listReports } from "@/lib/data";
 import { cmToFtIn, kgToLb } from "@/lib/biometrics";
 import type { Extraction } from "@/lib/report-extract";
 import { ProfileForm, type ProfileInitial } from "./ProfileForm";
+import { lookFrom } from "@/components/BuildPanel";
 import { getDemographics } from "@/lib/demographics";
 
 export const metadata: Metadata = { title: "Your health data" };
@@ -88,7 +89,7 @@ export default async function ManualPage(props: PageProps<"/onboarding/manual">)
         hasReport={!!report || reports.length > 0}
         initialLook={(() => {
           const st = getSettings(user.id);
-          return { skinTone: st.skin_tone, hairStyle: st.hair_style, hairColor: st.hair_color };
+          return lookFrom(st, profile?.sex === "male" ? "male" : profile?.sex === "female" ? "female" : undefined);
         })()}
       />
     </div>

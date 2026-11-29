@@ -32,6 +32,12 @@
       "expo-secure-store",
       "expo-web-browser",
       [
+        "expo-notifications",
+        {
+          "color": "#197a56"
+        }
+      ],
+      [
         "expo-speech-recognition",
         {
           "microphonePermission": "NutriGoal uses the microphone so you can speak your goal tickets, plans and notes instead of typing.",

@@ -38,8 +38,9 @@ export default async function OrgSettings() {
           <div className="mt-5 rounded-[3px] bg-mist p-4 text-sm text-slate">
             <div className="font-bold text-ink">Suggested message</div>
             <p className="mt-1">
-              We now offer NutriGoal: plans for your own nutrition goals written by licensed physicians and dietitians within 48 hours, covered by{" "}
-              {org.name}. We only ever see anonymous group totals, never your name or health information. Join here: {link}
+              Your health and wellbeing matter to us, and better health starts with nutrition. {org.name} now offers NutriGoal: plans for your own
+              nutrition goals, written by licensed physicians and dietitians within 48 hours. We only ever see anonymous group totals, never your
+              name or health information. Join here: {link}
             </p>
           </div>
         </Panel>

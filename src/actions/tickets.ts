@@ -92,7 +92,7 @@ async function takePayment(
   redirect(nextUrlAfter(p, res.paymentId));
 }
 
-/** Option 1: one-time $19.99 ticket. */
+/** Option 1: one-time ticket (PRICES.ticketOneTime). */
 export async function payTicketOnce(_: PayState, fd: FormData): Promise<PayState> {
   const user = await requireMember();
   const ticketId = Number(fd.get("ticket_id"));

@@ -1,5 +1,6 @@
 import { computeBuild, formatHeight, formatWeight, type BuildInput } from "@/lib/biometrics";
 import { AvatarBuild, type AvatarLook } from "./AvatarBuild";
+import { parseFeatures } from "@/lib/avatar-art";
 import { BiometricCard } from "./BiometricCard";
 
 /** Physical build (left) with the biometric card beside it. */
@@ -84,6 +85,12 @@ export function memberCode(userId: string) {
   return `NG-M-${String(h % 100000).padStart(5, "0")}`;
 }
 
-export function lookFrom(settings: { skin_tone: string; hair_style: string; hair_color: string; facial_hair?: string }): AvatarLook {
-  return { skinTone: settings.skin_tone, hairStyle: settings.hair_style, hairColor: settings.hair_color, facialHair: settings.facial_hair ?? "none" };
+export function lookFrom(settings: { skin_tone: string; hair_style: string; hair_color: string; facial_hair?: string; avatar_json?: string | null }, sex?: "male" | "female"): AvatarLook {
+  return {
+    skinTone: settings.skin_tone,
+    hairStyle: settings.hair_style,
+    hairColor: settings.hair_color,
+    facialHair: settings.facial_hair ?? "none",
+    features: parseFeatures(settings.avatar_json ?? null, sex),
+  };
 }

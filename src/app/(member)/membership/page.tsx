@@ -18,6 +18,9 @@ import { memberOrg } from "@/lib/org-wellness";
 import { demographicsSummary, getDemographics } from "@/lib/demographics";
 import { leaveOrganization } from "@/actions/org";
 import { JoinOrgForm } from "@/app/join/[code]/JoinForm";
+import { CookieSettings } from "@/components/CookieConsent";
+import { acceptanceHistory } from "@/lib/legal-accept";
+import { DOCS } from "@/lib/legal";
 
 export const metadata: Metadata = { title: "Membership" };
 
@@ -90,6 +93,7 @@ export default async function MembershipPage(props: PageProps<"/membership">) {
       )}
       {tab === "settings" && <AboutSection userId={user.id} />}
       {tab === "settings" && <OrganizationSection userId={user.id} />}
+      {tab === "settings" && <PrivacySection userId={user.id} />}
     </div>
   );
 }
@@ -118,6 +122,33 @@ function AboutSection({ userId }: { userId: string }) {
       ) : (
         <p className="mt-2 text-sm text-slate">Where you live, your work, household and the cuisines you eat. Your food guide uses your cuisines.</p>
       )}
+    </section>
+  );
+}
+
+/** Cookies and the terms this member has accepted. */
+function PrivacySection({ userId }: { userId: string }) {
+  const history = acceptanceHistory(userId);
+  return (
+    <section id="cookies" className="card scroll-mt-24 p-6">
+      <div className="eyebrow">Privacy</div>
+      <h2 className="font-display mt-1 text-2xl">Cookies and terms</h2>
+      <div className="mt-3"><CookieSettings /></div>
+      <div className="mt-5 border-t border-line pt-4">
+        <div className="text-sm font-bold">Documents you&apos;ve accepted</div>
+        {history.length ? (
+          <ul className="mt-2 space-y-1 text-sm text-slate">
+            {history.map((h) => (
+              <li key={`${h.doc}-${h.version}`}>
+                <a href={`/legal/${h.doc}`} className="link">{DOCS[h.doc]?.title ?? h.doc}</a> · version {h.version} · {shortDate(h.accepted_at)}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="mt-1 text-sm text-slate">None recorded yet.</p>
+        )}
+        <p className="mt-3 text-xs text-muted">To access, export or delete your data, <a href="/contact?topic=privacy" className="underline">contact us</a>.</p>
+      </div>
     </section>
   );
 }
@@ -194,7 +225,7 @@ function Overview({ userId, name }: { userId: string; name: string }) {
           <h2 className="font-display text-2xl">Your build</h2>
           <Link href="/membership?tab=settings#settings-character" className="link text-sm">Customize character →</Link>
         </div>
-        <BuildPanel name={name} memberId={memberCode(userId)} input={input} units={profile.unit_system} medicationStage={profile.medication_stage} source={profile.source} updatedAt={profile.updated_at} look={lookFrom(s)} />
+        <BuildPanel name={name} memberId={memberCode(userId)} input={input} units={profile.unit_system} medicationStage={profile.medication_stage} source={profile.source} updatedAt={profile.updated_at} look={lookFrom(s, input.sex)} />
       </section>
 
       <section className="card p-6">

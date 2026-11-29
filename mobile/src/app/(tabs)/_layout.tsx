@@ -1,5 +1,7 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { Redirect, Tabs } from "expo-router";
+import { useEffect } from "react";
+import { legalAccepted } from "@/lib/legal-state";
 import { View } from "react-native";
 import { useSession } from "@/lib/session";
 import { useData } from "@/lib/useData";
@@ -31,7 +33,14 @@ function TabIcon({ name, focused, color }: { name: IconName; focused: boolean; c
 export default function TabsLayout() {
   const { token, role, ready } = useSession();
   const home = useData<Home>(token ? "home" : null);
+  const legalPending = !!home.data?.legalPending?.length;
+  const justAccepted = legalAccepted(token);
+  const reload = home.reload;
+  useEffect(() => {
+    if (legalPending && justAccepted) reload();
+  }, [legalPending, justAccepted, reload]);
   if (ready && !token) return <Redirect href="/" />;
+  if (legalPending && !justAccepted) return <Redirect href="/legal" />;
   const r: Role = role ?? "member";
   const d = home.data;
   const badges: Record<string, number | undefined> = {

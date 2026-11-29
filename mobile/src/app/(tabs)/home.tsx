@@ -77,7 +77,7 @@ function Member({ d, go, web }: { d: MemberHome; go: Go; web: (next: string) => 
 
       <SectionLabel>Jump in</SectionLabel>
       <RowGroup>
-        <Row icon="add-circle" tone="green" title="New goal ticket" subtitle={included ? "1 ticket included with your membership" : "$19.99 one-time, or join for $29.99/mo"} subtitleTone={included ? "green" : "muted"} onPress={() => go("/new-ticket")} />
+        <Row icon="add-circle" tone="green" title="New goal ticket" subtitle={included ? "1 ticket included with your membership" : "$29.99 one-time, or join for $34.99/mo"} subtitleTone={included ? "green" : "muted"} onPress={() => go("/new-ticket")} />
         <Row icon="document-text" tone="red" title="My tickets" subtitle={openCount ? `${openCount} in progress` : ready ? "Plan ready to read" : "Your plans live here"} subtitleTone={!openCount && ready ? "green" : "muted"} badge={openCount || null} badgeTone="ink" onPress={() => go("/tickets")} />
         <Row icon="body" tone="green" title="My build" subtitle={b ? `${w(b.weightKg)} → ${w(b.goalWeightKg)} ${unit} · ${b.weeks} weeks` : "Today vs. your goal"} onPress={() => go("/build")} />
         {d.foodGuide && (
@@ -215,7 +215,7 @@ function Organization({ d, go, web }: { d: OrgHome; go: Go; web: (next: string) 
   const o = d.org;
   if (!o) return <Card><Body>This account isn&apos;t linked to an organization yet. Contact NutriGoal support.</Body></Card>;
   const closer = o.directions.find((x) => x.id === "closer")?.pct;
-  const share = () => Share.share({ message: `Join ${o.name} on NutriGoal: plans for your own nutrition goals written by licensed clinicians. We only see anonymous group totals. ${o.inviteLink}` }).catch(() => {});
+  const share = () => Share.share({ message: `${o.name} now offers NutriGoal: better health starts with nutrition. Get plans for your own goals written by licensed clinicians. We only see anonymous group totals. ${o.inviteLink}` }).catch(() => {});
   return (
     <>
       {o.suppressed ? (
@@ -248,12 +248,12 @@ function Organization({ d, go, web }: { d: OrgHome; go: Go; web: (next: string) 
         <Row icon="people" tone="green" title="Members enrolled" subtitle={`of ${o.eligible.toLocaleString()} eligible${o.enrollmentRate != null ? ` · ${o.enrollmentRate}%` : ""}`} value={o.enrolled.toLocaleString()} />
         <Row icon="pulse" tone="green" title="Active in the last 30 days" value={o.activePct == null ? "–" : `${o.activePct}%`} />
         <Row icon="document-text" tone="green" title="Clinician plans delivered" subtitle="Last 30 days" value={o.plans30 == null ? "–" : String(o.plans30)} />
-        <Row icon="cash" tone="red" title="This month's bill" subtitle={`${o.plan} plan · ${o.status}`} value={o.monthlyBill} onPress={() => web("/org/plan")} />
+        <Row icon="ribbon" tone="red" title={`${o.plan} plan`} subtitle={`${o.status === "pilot" ? "Pilot" : o.status === "active" ? "Active contract" : "Paused"} · contact NutriGoal for a quote`} onPress={() => web("/org/plan")} />
       </RowGroup>
       <SectionLabel>Invite</SectionLabel>
       <RowGroup>
         <Row icon="share-social" tone="red" title="Share your invite link" subtitle={`Code ${o.inviteCode}`} onPress={share} />
-        <Row icon="calculator" tone="green" title="Plan and cost rundown" subtitle="Tiers, calculator and what's included (website)" onPress={() => web("/org/plan")} />
+        <Row icon="chatbubbles" tone="green" title="Get a quote" subtitle="Plans and what's included; the NutriGoal team replies (website)" onPress={() => web("/org/plan")} />
         <Row icon="globe-outline" tone="ink" title="Organization portal" subtitle="Month-by-month trend and settings (website)" onPress={() => web("/org")} />
         <Row icon="notifications" tone="red" title="Alerts" subtitle={d.unread ? `${d.unread} unread` : "You're all caught up"} badge={d.unread || null} onPress={() => go("/alerts")} />
       </RowGroup>

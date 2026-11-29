@@ -1,4 +1,5 @@
 import "server-only";
+import { sendPush } from "./push";
 import { cleanFoods } from "./foods";
 import { db, newId, nowIso } from "./db";
 import type { BuildInput, Sex } from "./biometrics";
@@ -270,6 +271,7 @@ export function notify(userId: string, title: string, body: string, link?: strin
   db()
     .prepare("INSERT INTO notifications (id, user_id, title, body, link, created_at) VALUES (?, ?, ?, ?, ?, ?)")
     .run(newId(), userId, title, body, link ?? null, nowIso());
+  sendPush(userId, title, link);
 }
 
 export function listNotifications(userId: string, limit = 20) {

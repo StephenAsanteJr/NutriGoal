@@ -26,6 +26,8 @@ export default async function SignupPage(props: PageProps<"/signup">) {
   const ref = typeof sp.ref === "string" ? sp.ref.trim().toUpperCase().slice(0, 20) : "";
   const orgCode = typeof sp.org === "string" ? sp.org.trim().toUpperCase().slice(0, 12) : "";
   const invitedBy = orgCode ? getOrgByCode(orgCode) : undefined;
+  // Members choose: signing up on their own, or through an organization (employer, health plan, school).
+  const viaOrg = sp.path === "org" || !!orgCode;
   const referrer = ref
     ? (db().prepare("SELECT name, credential FROM users WHERE referral_code = ? AND role = 'clinician' AND staff_status = 'active'").get(ref) as { name: string; credential: string | null } | undefined)
     : undefined;
@@ -56,20 +58,60 @@ export default async function SignupPage(props: PageProps<"/signup">) {
 
       {role === "member" && (
         <>
+          <div className="mt-6 grid grid-cols-2 gap-2 rounded-[3px] bg-mist p-1" role="tablist" aria-label="How you're joining">
+            <Link
+              href={`/signup?role=member${ref ? `&ref=${encodeURIComponent(ref)}` : ""}`}
+              role="tab"
+              aria-selected={!viaOrg}
+              className={`rounded-[2px] px-3 py-2 text-center text-sm font-bold ${!viaOrg ? "bg-white text-ink shadow-sm" : "text-slate hover:text-ink"}`}
+            >
+              Just me
+              <span className="block text-[11px] font-normal text-muted">I&apos;m signing up on my own</span>
+            </Link>
+            <Link
+              href={`/signup?role=member&path=org${ref ? `&ref=${encodeURIComponent(ref)}` : ""}`}
+              role="tab"
+              aria-selected={viaOrg}
+              className={`rounded-[2px] px-3 py-2 text-center text-sm font-bold ${viaOrg ? "bg-white text-ink shadow-sm" : "text-slate hover:text-ink"}`}
+            >
+              Through my organization
+              <span className="block text-[11px] font-normal text-muted">Employer, health plan or school</span>
+            </Link>
+          </div>
           {referrer && (
             <p className="mt-6 rounded-[3px] bg-bcg-tint px-4 py-2.5 text-sm text-bcg-deep">
               <strong>{referrer.name}</strong>
               {referrer.credential ? `, ${referrer.credential}` : ""} invited you to NutriGoal.
             </p>
           )}
-          {invitedBy && (
-            <p className="mt-6 rounded-[3px] bg-bcg-tint px-4 py-2.5 text-sm text-bcg-deep">
-              <strong>{invitedBy.name}</strong> invited you to NutriGoal.
-            </p>
+          {viaOrg && !invitedBy ? (
+            <div className="mt-6">
+              <p className="text-sm text-slate">
+                Enter the invite code your organization shared (or open the invite link they sent). Your organization only ever sees
+                de-identified group totals, never your name or health information.
+              </p>
+              {orgCode && <p className="mt-3 rounded-[3px] border border-alert/30 bg-alert-tint px-4 py-2.5 text-sm text-alert">We couldn&apos;t find an active organization with that code. Check it and try again.</p>}
+              <form action="/signup" method="get" className="mt-4 flex gap-2">
+                <input type="hidden" name="role" value="member" />
+                {ref && <input type="hidden" name="ref" value={ref} />}
+                <label htmlFor="org-code" className="sr-only">Invite code</label>
+                <input id="org-code" name="org" defaultValue={orgCode} placeholder="Invite code, e.g. K7P2QX9M" autoCapitalize="characters" className="input font-mono uppercase" />
+                <button className="btn-primary shrink-0">Continue</button>
+              </form>
+              <p className="mt-3 text-xs text-muted">No code? Ask your benefits or HR team, or <Link href={`/signup?role=member${ref ? `&ref=${encodeURIComponent(ref)}` : ""}`} className="underline">sign up on your own</Link>; you can join an organization later in Membership.</p>
+            </div>
+          ) : (
+            <>
+              {invitedBy && (
+                <p className="mt-6 rounded-[3px] bg-bcg-tint px-4 py-2.5 text-sm text-bcg-deep">
+                  You&apos;re joining through <strong>{invitedBy.name}</strong>. They sponsor NutriGoal and see only de-identified group totals.
+                </p>
+              )}
+              <p className="mt-6 text-sm text-slate">Free to join. Next you&apos;ll tell us about yourself, build your profile, then send your first goal ticket when you&apos;re ready.</p>
+              <SsoButtons referral={referrer ? ref : ""} next={invitedBy ? `/join/${invitedBy.invite_code}` : ""} divider="or sign up with email" />
+              <SignupForm referral={referrer ? ref : ""} org={invitedBy ? { code: invitedBy.invite_code, name: invitedBy.name } : undefined} />
+            </>
           )}
-          <p className="mt-6 text-sm text-slate">Free to join. Next you&apos;ll build your profile, then send your first goal ticket when you&apos;re ready.</p>
-          <SsoButtons referral={referrer ? ref : ""} divider="or sign up with email" />
-          <SignupForm referral={referrer ? ref : ""} org={invitedBy ? { code: invitedBy.invite_code, name: invitedBy.name } : undefined} />
         </>
       )}
       {role === "clinician" && (
@@ -85,9 +127,10 @@ export default async function SignupPage(props: PageProps<"/signup">) {
       {role === "org" && (
         <>
           <p className="mt-6 text-sm text-slate">
-            Offer NutriGoal to your employees, plan members or students. You&apos;ll get an invite link, the enterprise cost rundown and a
-            live wellness dashboard that shows only de-identified totals, never anyone&apos;s name or health information.{" "}
-            <Link href="/enterprise" className="link">See the enterprise plans</Link>
+            Enhance your people&apos;s wellness and health by starting with nutrition, with your organization as its first champion. A
+            happier, more productive workforce starts here. You&apos;ll get an invite link and a live wellness dashboard that shows only
+            de-identified totals, never anyone&apos;s name or health information.{" "}
+            <Link href="/enterprise#quote" className="link">Contact the NutriGoal team for a quote</Link>
           </p>
           <OrgManagerSignupForm />
         </>

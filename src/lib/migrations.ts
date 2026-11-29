@@ -456,6 +456,55 @@ const migrations: Migration[] = [
       updated_at TEXT NOT NULL
     )`);
   },
+  // v14: contact and quote requests, recorded acceptance of legal documents, member-only analytics
+  // (first-party, consent-based; see lib/member-analytics.ts) and Bitmoji-style avatar options.
+  (conn) => {
+    conn.exec(`
+      CREATE TABLE IF NOT EXISTS contact_requests (
+        id TEXT PRIMARY KEY,
+        topic TEXT NOT NULL,
+        name TEXT NOT NULL,
+        email TEXT NOT NULL,
+        organization TEXT,
+        details TEXT,
+        user_id TEXT REFERENCES users(id) ON DELETE SET NULL,
+        status TEXT NOT NULL DEFAULT 'new' CHECK (status IN ('new','contacted','closed')),
+        source_hash TEXT,
+        created_at TEXT NOT NULL
+      );
+      CREATE INDEX IF NOT EXISTS idx_contact_requests_created ON contact_requests(created_at);
+      CREATE TABLE IF NOT EXISTS legal_acceptances (
+        user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        doc TEXT NOT NULL,
+        version TEXT NOT NULL,
+        accepted_at TEXT NOT NULL,
+        source TEXT,
+        PRIMARY KEY (user_id, doc, version)
+      );
+      CREATE TABLE IF NOT EXISTS member_analytics (
+        id TEXT PRIMARY KEY,
+        user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        visitor_id TEXT NOT NULL,
+        event TEXT NOT NULL,
+        path TEXT NOT NULL,
+        created_at TEXT NOT NULL
+      );
+      CREATE INDEX IF NOT EXISTS idx_member_analytics_created ON member_analytics(created_at);
+    `);
+    const cols = (conn.prepare("PRAGMA table_info(user_settings)").all() as { name: string }[]).map((c) => c.name);
+    if (!cols.includes("avatar_json")) conn.exec("ALTER TABLE user_settings ADD COLUMN avatar_json TEXT");
+  },
+  // v15: Expo push tokens for app users who turn on push notifications.
+  (conn) => {
+    conn.exec(`CREATE TABLE IF NOT EXISTS push_tokens (
+      token TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      platform TEXT,
+      created_at TEXT NOT NULL,
+      last_used_at TEXT
+    );
+    CREATE INDEX IF NOT EXISTS idx_push_tokens_user ON push_tokens(user_id);`);
+  },
 ];
 
 /** Migrations (0-based) that rebuild a table and so must run with foreign keys off. */

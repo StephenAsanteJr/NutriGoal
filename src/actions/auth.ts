@@ -13,6 +13,7 @@ import { isState, saveVerification, validNpi, verifyLicense } from "@/lib/licens
 import { INDUSTRIES, TIERS, suggestedTier } from "@/lib/enterprise";
 import { createOrganization, getOrgByCode } from "@/lib/org-wellness";
 import { parseDemographics, saveDemographics } from "@/lib/demographics";
+import { recordAcceptance, requiredFor } from "@/lib/legal-accept";
 
 export type FormState = { error?: string; fieldErrors?: Record<string, string> } | undefined;
 
@@ -20,7 +21,8 @@ const signupSchema = z.object({
   name: z.string().trim().min(2, "Enter your full name.").max(80),
   email: z.string().trim().toLowerCase().email("Enter a valid email address."),
   password: z.string().min(8, "Use at least 8 characters.").max(128),
-  consent: z.literal("on", { message: "Please agree to continue." }),
+  consent: z.literal("on", { message: "Please agree to the Terms, Member Terms and Privacy Policy to continue." }),
+  health_consent: z.literal("on", { message: "Please give your consent to continue." }),
 });
 
 export async function signup(_: FormState, fd: FormData): Promise<FormState> {
@@ -29,6 +31,7 @@ export async function signup(_: FormState, fd: FormData): Promise<FormState> {
     email: fd.get("email"),
     password: fd.get("password"),
     consent: fd.get("consent") ?? undefined,
+    health_consent: fd.get("health_consent") ?? undefined,
   });
   if (!parsed.success) {
     const fieldErrors: Record<string, string> = {};
@@ -51,6 +54,7 @@ export async function signup(_: FormState, fd: FormData): Promise<FormState> {
   // Invited by an organization (/join/CODE): enroll only if the member ticked the join box.
   const org = fd.get("org_consent") === "on" ? getOrgByCode(String(fd.get("org") ?? "")) : undefined;
   if (org) db().prepare("INSERT INTO org_enrollments (org_id, user_id, joined_at) VALUES (?, ?, ?)").run(org.id, id, nowIso());
+  recordAcceptance(id, requiredFor("member"), "signup");
   await createSession(id);
   redirect("/onboarding");
 }
@@ -149,6 +153,7 @@ export async function signupClinician(_: FormState, fd: FormData): Promise<FormS
     .run(id, d.email, await bcrypt.hash(d.password, 10), d.name, p.type, p.credential, JSON.stringify(specialties.length ? specialties : ["fat_loss", "protein"]),
       JSON.stringify({ profession: d.clinician_type, license: d.license_number, state: d.license_state, npi: d.npi || null }), nowIso(), referralCode(d.name));
   saveDemographics(id, about.value);
+  recordAcceptance(id, requiredFor("clinician"), "signup");
   // Pull the applicant's NPI Registry record and check it against what they entered.
   const verification = await verifyLicense({ profession: d.clinician_type, name: d.name, license: d.license_number, state: d.license_state, npi: d.npi || null });
   saveVerification(id, verification);
@@ -173,6 +178,7 @@ export async function signupManager(_: FormState, fd: FormData): Promise<FormSta
        VALUES (?, ?, ?, ?, 'manager', ?, 1, ?, ?, ?)`,
     )
     .run(id, d.email, await bcrypt.hash(d.password, 10), d.name, d.title, owner ? "active" : "pending", d.organization, nowIso());
+  recordAcceptance(id, requiredFor("manager"), "signup");
   if (!owner) notifyManagers("New NutriGoal management application", `${d.name} (${d.title}, ${d.organization}) is waiting for approval.`);
   await createSession(id);
   redirect(owner ? "/staff/ops" : "/pending");
@@ -199,6 +205,7 @@ export async function signupOrgManager(_: FormState, fd: FormData): Promise<Form
     .run(id, d.email, await bcrypt.hash(d.password, 10), d.name, d.title, d.organization, nowIso());
   const plan = d.plan ?? suggestedTier(Math.round(d.eligible * 0.35)).id;
   createOrganization({ name: d.organization, industry: d.industry, eligible: d.eligible, plan, managerId: id, title: d.title });
+  recordAcceptance(id, requiredFor("org_manager"), "signup");
   const managers = db().prepare("SELECT id FROM users WHERE role = 'manager' AND staff_status = 'active'").all() as { id: string }[];
   for (const m of managers) notify(m.id, "New organization", `${d.organization} (${d.industry}, ${d.eligible.toLocaleString()} eligible) started a pilot. Contact: ${d.name}, ${d.title}.`, "/staff/organizations");
   await createSession(id);

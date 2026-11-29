@@ -8,9 +8,9 @@ import type { User } from "@/lib/auth";
 import { computeBuild, lbToKg } from "@/lib/biometrics";
 import {
   addWeighIn, getActiveSubscription, getProfile, getResponse, getSettings, getTicket, listClinicians, listNotifications,
-  listPartners, listTicketsForMember, listTicketsForStaff, nudgeCounts, toBuildInput, unreadCount, type TicketWithPeople,
+  listPartners, listTicketsForMember, listTicketsForStaff, nudgeCounts, saveSettings, toBuildInput, unreadCount, type TicketWithPeople,
 } from "@/lib/data";
-import { GOAL_TYPES, TICKET_STATUS, TRACKING_APPS, goalLabel, money, skinTone, ticketNumber } from "@/lib/domain";
+import { FACIAL_HAIR, GOAL_TYPES, HAIR_COLORS, HAIR_STYLES, SKIN_TONES, TICKET_STATUS, TRACKING_APPS, goalLabel, money, skinTone, ticketNumber, type FacialHairId, type HairStyleId, type SkinToneId } from "@/lib/domain";
 import { hasMarketplaceAccess } from "@/lib/access";
 import { getLocation, trainersNear } from "@/lib/trainers";
 import { computeTrends } from "@/lib/integrations/trends";
@@ -28,7 +28,11 @@ import { clinicianDashboard, financeDashboard, opsDashboard } from "@/lib/analyt
 import { getOrgForManager, orgReport } from "@/lib/org-wellness";
 import { CUISINES, cuisineById, cuisineExamples } from "@/lib/cuisines";
 import { demographicsSummary, getDemographics } from "@/lib/demographics";
-import { fmtCents, tierById } from "@/lib/enterprise";
+import { pendingDocs, recordAcceptance } from "@/lib/legal-accept";
+import { parseFeatures } from "@/lib/avatar-art";
+import { pushEnabled, registerPushToken, removePushTokens, validPushToken } from "@/lib/push";
+import { DOCS, type DocId } from "@/lib/legal";
+import { tierById } from "@/lib/enterprise";
 
 type Ctx = { params: Promise<{ path: string[] }> };
 const iso = (d: Date) => d.toISOString();
@@ -93,7 +97,8 @@ async function home(user: User, origin: string) {
         bmi: Math.round(b.bmi * 10) / 10, targetKcal: Math.round(s.calorie_goal_override ?? b.targetCalories), proteinG: b.proteinG, weeks: b.effectiveWeeks,
         sex: input.sex, heightCm: input.heightCm,
       } : null,
-      look: { skin: skinTone(s.skin_tone).hex, skinShade: skinTone(s.skin_tone).shade, hairStyle: s.hair_style, hairColor: s.hair_color, facialHair: s.facial_hair },
+      look: { skin: skinTone(s.skin_tone).hex, skinShade: skinTone(s.skin_tone).shade, hairStyle: s.hair_style, hairColor: s.hair_color, facialHair: s.facial_hair, features: parseFeatures(s.avatar_json, input?.sex) },
+      lookIds: { skinTone: s.skin_tone },
       membership: sub ? { plan: sub.plan, credits: sub.ticket_credits } : null,
       marketplace: hasMarketplaceAccess(user.id),
       nutrition: t.current.length ? { avgKcal: t.averages.calories && Math.round(t.averages.calories), avgProtein: t.averages.protein_g && Math.round(t.averages.protein_g), insights: t.insights.slice(0, 3).map((i) => i.text) } : null,
@@ -114,7 +119,7 @@ async function home(user: User, origin: string) {
         name: org.name, plan: tier.name, status: org.status, eligible: org.eligible_count, enrolled: r.enrolled, enrollmentRate: r.enrollmentRate,
         suppressed: r.suppressed, activePct: r.activePct, wellnessIndex: r.wellnessIndex,
         directions: r.directions.map((d) => ({ id: d.id, label: d.label, pct: d.pct })),
-        plans30: r.plansDelivered30, monthlyBill: fmtCents(r.monthlyBillCents),
+        plans30: r.plansDelivered30,
         inviteCode: org.invite_code, inviteLink: `${origin}/join/${org.invite_code}`,
       },
     };
@@ -173,8 +178,11 @@ export async function GET(req: Request, ctx: Ctx) {
   if (!user) return json({ error: "Please sign in again." }, 401);
   const origin = publicOrigin(req);
 
-  if (path === "me") return json({ id: user.id, name: user.name, role: user.role, credential: user.credential });
-  if (path === "home") return json(await home(user, origin));
+  const legalPending = pendingDocs(user).map((d) => ({ id: d, title: DOCS[d].title, url: `${origin}/legal/${d}` }));
+  if (path === "me") return json({ id: user.id, name: user.name, role: user.role, credential: user.credential, legalPending, pushEnabled: pushEnabled(user.id) });
+  if (path === "home") return json({ ...(await home(user, origin)), legalPending });
+  // Until current terms are accepted, only home, me and notifications work.
+  if (legalPending.length && path !== "notifications") return json({ error: "Please review and accept NutriGoal's terms first.", legal: true }, 403);
   // Organizational managers never reach tickets, plans, foods or the marketplace.
   if (user.role === "org_manager" && path !== "notifications") return json({ error: "Not available for organization accounts." }, 403);
   if (path === "foods") {
@@ -230,6 +238,18 @@ export async function GET(req: Request, ctx: Ctx) {
     });
   }
 
+  if (path === "avatar") {
+    if (user.role !== "member") return json({ error: "Members only." }, 403);
+    const st = getSettings(user.id);
+    const input = toBuildInput(getProfile(user.id));
+    return json({
+      sex: input?.sex ?? "female",
+      build: input ? { heightCm: input.heightCm, weightKg: input.weightKg, bodyFatPct: input.bodyFatPct ?? 25 } : null,
+      current: { skinTone: st.skin_tone, hairStyle: st.hair_style, hairColor: st.hair_color, facialHair: st.facial_hair, features: parseFeatures(st.avatar_json, input?.sex) },
+      options: { skinTones: SKIN_TONES, hairStyles: HAIR_STYLES, hairColors: HAIR_COLORS, facialHair: FACIAL_HAIR },
+    });
+  }
+
   if (path === "notifications") return json({ notifications: listNotifications(user.id, 40) });
   return json({ error: "Not found." }, 404);
 }
@@ -281,6 +301,27 @@ export async function POST(req: Request, ctx: Ctx) {
     revokeTokenByValue(req);
     return json({ ok: true });
   }
+
+  // Push notifications (turned on or off in the app's Account tab).
+  if (path === "push/register") {
+    const token = String(body.token ?? "");
+    if (!validPushToken(token)) return json({ error: "That isn't a valid push token." }, 400);
+    registerPushToken(user.id, token, typeof body.platform === "string" ? body.platform : null);
+    return json({ ok: true, enabled: true });
+  }
+  if (path === "push/unregister") {
+    removePushTokens(user.id, typeof body.token === "string" && body.token ? body.token : null);
+    return json({ ok: true, enabled: pushEnabled(user.id) });
+  }
+
+  if (path === "legal/accept") {
+    const pending = pendingDocs(user);
+    const accepted = new Set(Array.isArray(body.docs) ? body.docs.map(String) : []);
+    if (!pending.every((d) => accepted.has(d))) return json({ error: "Please accept each document to continue." }, 400);
+    recordAcceptance(user.id, pending as DocId[], "app");
+    return json({ ok: true });
+  }
+  if (pendingDocs(user).length && !["handoff", "notifications/read"].includes(path)) return json({ error: "Please review and accept NutriGoal's terms first.", legal: true }, 403);
 
   if (user.role === "org_manager" && !["handoff", "notifications/read"].includes(path)) return json({ error: "Not available for organization accounts." }, 403);
 
@@ -340,6 +381,21 @@ export async function POST(req: Request, ctx: Ctx) {
       });
       return json(r, r.ok ? 200 : 400);
     }
+  }
+
+  // Avatar creator in the app: skin, hair, facial hair and the Bitmoji-style features.
+  if (path === "avatar") {
+    if (user.role !== "member") return json({ error: "Members only." }, 403);
+    const sex = getProfile(user.id)?.sex === "male" ? "male" : "female";
+    const tone = String(body.skinTone ?? ""), style = String(body.hairStyle ?? ""), color = String(body.hairColor ?? ""), facial = String(body.facialHair ?? "");
+    saveSettings(user.id, {
+      ...(SKIN_TONES.some((t) => t.id === tone) ? { skin_tone: tone as SkinToneId } : {}),
+      ...(HAIR_STYLES.some((h) => h.id === style) ? { hair_style: style as HairStyleId } : {}),
+      ...(HAIR_COLORS.some((c) => c.id === color) ? { hair_color: color } : {}),
+      ...(FACIAL_HAIR.some((f) => f.id === facial) ? { facial_hair: facial as FacialHairId } : {}),
+      avatar_json: JSON.stringify(parseFeatures(body.features, sex)),
+    });
+    return json({ ok: true });
   }
 
   if (path === "weigh-ins") {

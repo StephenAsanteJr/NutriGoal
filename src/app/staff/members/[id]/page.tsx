@@ -36,7 +36,7 @@ export default async function MemberDetail(props: PageProps<"/staff/members/[id]
       </div>
 
       {input ? (
-        <BuildPanel name={member.name} memberId={memberCode(id)} input={input} units={profile!.unit_system} medicationStage={profile!.medication_stage} source={profile!.source} updatedAt={profile!.updated_at} look={lookFrom(getSettings(id))} />
+        <BuildPanel name={member.name} memberId={memberCode(id)} input={input} units={profile!.unit_system} medicationStage={profile!.medication_stage} source={profile!.source} updatedAt={profile!.updated_at} look={lookFrom(getSettings(id), input?.sex)} />
       ) : (
         <Alert tone="warn">This member hasn&apos;t completed their build yet.</Alert>
       )}

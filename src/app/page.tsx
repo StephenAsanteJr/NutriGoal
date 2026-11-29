@@ -123,13 +123,14 @@ export default async function Landing() {
             {[
               ["member", "For members", "Get a written plan for one goal at a time from a physician or dietitian.", "Sign up as a member"],
               ["clinician", "For clinicians", "MDs, DOs, registered dietitians and nutritionists: answer tickets in your specialty, on your schedule.", "Apply as a clinician"],
-              ["org", "For organizations", "Employers, health plans and schools: sponsor NutriGoal and see de-identified wellness totals, never anyone's health data.", "Set up an organization"],
+              ["org", "For organizations", "Enhance employee wellness starting with nutrition. Be the first champion of your people's health for a happier, more productive workforce, and see only de-identified totals.", "Set up an organization"],
             ].map(([role, title, body, cta]) => (
               <div key={role} className="card flex flex-col p-6">
                 <div className="font-bold">{title}</div>
                 <p className="mt-2 flex-1 text-sm text-slate">{body}</p>
                 <Link href={`/signup?role=${role}`} className={`mt-5 ${role === "member" ? "btn-primary" : "btn-outline"}`}>{cta}</Link>
-                {role === "org" && <Link href="/enterprise" className="link mt-3 text-center text-sm">See plans and costs →</Link>}
+                {role === "member" && <Link href="/signup?role=member&path=org" className="link mt-3 text-center text-sm">Joining through your employer? →</Link>}
+                {role === "org" && <Link href="/enterprise#quote" className="link mt-3 text-center text-sm">Contact us for a quote →</Link>}
               </div>
             ))}
           </div>

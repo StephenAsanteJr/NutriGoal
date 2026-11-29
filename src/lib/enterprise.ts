@@ -28,7 +28,7 @@ export type Tier = {
   features: string[];
 };
 
-export const EXTRA_PLAN_CENTS = 1400; // plans beyond what's included, vs $19.99 retail
+export const EXTRA_PLAN_CENTS = 1400; // plans beyond what's included, vs $29.99 retail
 export const MIN_GROUP = 5; // smallest group any organization report will describe
 
 export const TIERS: Tier[] = [
@@ -44,7 +44,7 @@ export const TIERS: Tier[] = [
     plansPerYear: 4, // one plan in the 90 days
     termMonths: 3,
     report: "One de-identified wellness report at day 90",
-    features: ["Up to 100 members for 90 days", "1 clinician plan per member", "Daily Support Pack", "Invite link and code", "Credited toward a first-year contract"],
+    features: ["Up to 100 members for 90 days", "1 clinician plan per member", "Daily Support Pack", "Invite link and code", "Fee credited toward a first-year contract"],
   },
   {
     id: "team",

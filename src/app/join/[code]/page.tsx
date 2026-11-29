@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
+import { pendingDocs } from "@/lib/legal-accept";
 import { getCurrentUser } from "@/lib/auth";
 import { getOrgByCode, memberOrg } from "@/lib/org-wellness";
 import { LogoLockup } from "@/components/Logo";
@@ -14,6 +15,7 @@ export default async function Join(props: PageProps<"/join/[code]">) {
   const org = getOrgByCode(code);
   if (!org) notFound();
   const user = await getCurrentUser();
+  if (user?.role === "member" && pendingDocs(user).length) redirect(`/legal/accept?next=${encodeURIComponent(`/join/${org.invite_code}`)}`);
   const already = user?.role === "member" ? memberOrg(user.id) : undefined;
 
   return (
@@ -23,7 +25,8 @@ export default async function Join(props: PageProps<"/join/[code]">) {
         <div className="eyebrow mt-6">You&apos;re invited</div>
         <h1 className="font-display mt-2 text-3xl">{org.name} offers you NutriGoal</h1>
         <p className="mt-3 text-sm text-slate">
-          Send a goal ticket and get a written plan from a licensed physician, dietitian or nutritionist within 48 hours.
+          {org.name} is championing your health and wellbeing, starting with nutrition. Send a goal ticket and get a written plan from a licensed
+          physician, dietitian or nutritionist within 48 hours.
         </p>
         <ul className="mt-5 space-y-2 text-sm text-slate">
           <li className="flex gap-2"><span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-bcg" aria-hidden /><span><strong className="text-ink">{org.name} sees only group totals</strong> for 5 or more people, rounded: how many joined and the share getting closer to their goals.</span></li>
@@ -33,7 +36,7 @@ export default async function Join(props: PageProps<"/join/[code]">) {
         <div className="mt-6">
           {!user ? (
             <div className="space-y-3">
-              <Link href={`/signup?role=member&org=${org.invite_code}`} className="btn-primary w-full !py-3">Create your account</Link>
+              <Link href={`/signup?role=member&path=org&org=${org.invite_code}`} className="btn-primary w-full !py-3">Create your account</Link>
               <Link href={`/login?next=${encodeURIComponent(`/join/${org.invite_code}`)}`} className="btn-outline w-full">I already have an account</Link>
             </div>
           ) : user.role !== "member" ? (

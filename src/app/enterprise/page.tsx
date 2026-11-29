@@ -2,12 +2,12 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { Logo } from "@/components/Logo";
 import { MIN_GROUP } from "@/lib/enterprise";
-import { CostCalculator } from "@/components/enterprise/CostCalculator";
 import { TierCards } from "@/components/enterprise/TierCards";
+import { QuoteButton } from "@/components/ContactForm";
 
 export const metadata: Metadata = {
   title: "NutriGoal for organizations",
-  description: "Enterprise plans, a cost rundown calculator and double-blind wellness reporting for employers, health plans and schools.",
+  description: "Enhance employee wellness by starting with nutrition. Be the first champion of your people's health through NutriGoal for a happier, more productive workforce. Contact the NutriGoal team for a quote.",
 };
 
 const STEPS = [
@@ -26,20 +26,43 @@ export default function Enterprise() {
           <Logo tone="light" suffix="For organizations" />
           <nav className="flex items-center gap-4 text-sm font-bold">
             <Link href="/login" className="hover:text-bcg-fresh">Sign in</Link>
-            <Link href="/signup?role=org" className="btn-primary !py-2">Set up your organization</Link>
+            <QuoteButton label="Get a quote" className="btn-primary !py-2" />
           </nav>
         </div>
         <div className="mx-auto max-w-7xl px-6 pb-14 pt-10">
           <div className="text-[11px] font-bold uppercase tracking-[0.14em] text-bcg-fresh">Enterprise</div>
-          <h1 className="font-display mt-3 max-w-3xl text-5xl leading-tight">Clinician-written nutrition plans for your people, with reporting that never reveals who</h1>
-          <p className="mt-4 max-w-2xl text-white/75">
-            Employers, health plans, schools and unions sponsor NutriGoal. You pay per enrolled member, see how your population is moving
-            toward the goals people set for themselves, and never see a name, a weight or a diagnosis.
+          <h1 className="font-display mt-3 max-w-3xl text-5xl leading-tight">Better workforce health starts with nutrition, and with you</h1>
+          <p className="mt-4 max-w-2xl text-white/80">
+            Enhance employee wellness and health by first targeting what everything else is built on: what people eat. Through NutriGoal, your
+            organization becomes the first champion of your people&apos;s nutrition, with plans written by licensed physicians and dietitians.
+            The result: a happier, healthier, more productive workforce.
           </p>
+          <p className="mt-3 max-w-2xl text-sm text-white/60">You see de-identified progress. You never see a name, a weight or a diagnosis.</p>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <QuoteButton />
+            <Link href="/signup?role=org" className="btn-outline !border-white/40 !bg-transparent !text-white hover:!bg-white/10">Open an organization account</Link>
+          </div>
         </div>
       </header>
 
       <main className="mx-auto max-w-7xl space-y-14 px-6 py-12">
+        <section>
+          <div className="eyebrow">Why start with nutrition</div>
+          <h2 className="font-display mt-2 max-w-3xl text-4xl leading-tight">Lead the way on wellness by starting where health starts</h2>
+          <div className="mt-6 grid grid-cols-1 gap-px overflow-hidden rounded-[3px] border border-line bg-line md:grid-cols-3">
+            {[
+              ["Nutrition is the foundation", "Energy, focus, sleep, mood and long-term health all start with what people eat. Better nutrition makes every other wellness effort work better."],
+              ["Your organization leads", "Be the first champion of your people's health. Offering expert, personal nutrition guidance shows them you're investing in them, not just their output."],
+              ["A happier, more productive workforce", "People who feel better bring more energy and focus to work. Watch your population move toward their own goals in de-identified reports."],
+            ].map(([t, b], i) => (
+              <div key={t} className="bg-white p-6">
+                <div className={`font-display text-2xl leading-snug ${i === 1 ? "text-bain" : "text-bcg-deep"}`}>{t}</div>
+                <p className="mt-2 text-sm text-slate">{b}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
         <section>
           <div className="eyebrow">How it works</div>
           <ol className="mt-4 grid grid-cols-1 gap-px overflow-hidden rounded-[3px] bg-line md:grid-cols-4">
@@ -55,19 +78,19 @@ export default function Enterprise() {
 
         <section>
           <div className="eyebrow">Plans</div>
-          <h2 className="font-display mt-2 text-4xl">Pay for the people who join</h2>
+          <h2 className="font-display mt-2 text-4xl">Plans sized to your organization</h2>
           <p className="mb-6 mt-2 max-w-3xl text-sm text-slate">
-            Per enrolled member per month, plus a platform fee for invitations, reporting and support. Start with a 90-day pilot; the fee is
-            credited toward a first-year contract.
+            Pricing depends on how many people you offer NutriGoal to, how many join and the integrations you need, so every organization gets
+            its own quote. Most start with a 90-day pilot.
           </p>
           <TierCards />
-        </section>
-
-        <section>
-          <div className="eyebrow">Cost rundown</div>
-          <h2 className="font-display mt-2 text-4xl">What it would cost you</h2>
-          <p className="mb-6 mt-2 max-w-3xl text-sm text-slate">Enter your headcount and expected enrollment. Every line of the bill is shown.</p>
-          <CostCalculator />
+          <div className="mt-6 flex flex-wrap items-center gap-4 rounded-[3px] border border-line bg-mist p-5">
+            <p className="flex-1 text-sm text-slate">
+              <strong className="text-ink">Contact the NutriGoal team for a quote.</strong> Share your name, email, organization and anything
+              that helps us prepare it.
+            </p>
+            <QuoteButton />
+          </div>
         </section>
 
         <section className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_1.2fr]">
@@ -96,10 +119,13 @@ export default function Enterprise() {
 
         <section className="card flex flex-wrap items-center justify-between gap-4 bg-ink p-8 text-white">
           <div>
-            <h2 className="font-display text-3xl">Start a 90-day pilot</h2>
-            <p className="mt-1 text-sm text-white/75">Your portal opens right away with a sample preview, your invite link and this cost rundown.</p>
+            <h2 className="font-display text-3xl">Be your people&apos;s first nutrition champion</h2>
+            <p className="mt-1 text-sm text-white/75">Get a quote, or open an organization account now to see the portal with a sample preview.</p>
           </div>
-          <Link href="/signup?role=org" className="btn-primary">Set up your organization</Link>
+          <div className="flex flex-wrap gap-3">
+            <QuoteButton label="Get a quote" />
+            <Link href="/signup?role=org" className="btn-outline !border-white/40 !bg-transparent !text-white hover:!bg-white/10">Open an account</Link>
+          </div>
         </section>
       </main>
     </div>

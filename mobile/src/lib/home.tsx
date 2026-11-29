@@ -85,11 +85,12 @@ export type OrgHome = {
     name: string; plan: string; status: string; eligible: number; enrolled: number; enrollmentRate: number | null;
     suppressed: boolean; activePct: number | null; wellnessIndex: number | null;
     directions: { id: "closer" | "holding" | "straying" | "no_data"; label: string; pct: number | null }[];
-    plans30: number | null; monthlyBill: string; inviteCode: string; inviteLink: string;
+    plans30: number | null; inviteCode: string; inviteLink: string;
   } | null;
 };
 
-export type Home = MemberHome | ClinicianHome | ManagerHome | OrgHome;
+export type LegalDoc = { id: string; title: string; url: string };
+export type Home = (MemberHome | ClinicianHome | ManagerHome | OrgHome) & { legalPending?: LegalDoc[] };
 
 type HomeState = { data: Home | null; error: string | null; loading: boolean; reload: () => Promise<void> };
 

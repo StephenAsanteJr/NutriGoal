@@ -27,6 +27,7 @@ const ROLE_LINKS: Record<"clinician" | "manager" | "org_manager", { href: string
     { href: "/staff/team", label: "Clinicians" },
     { href: "/staff/organizations", label: "Orgs" },
     { href: "/staff/marketplace", label: "Marketplace" },
+    { href: "/staff/inbox", label: "Inbox" },
   ],
   org_manager: [
     { href: "/org", label: "Wellness" },

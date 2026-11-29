@@ -170,11 +170,11 @@ export function generateDemoHistory(conn: Database.Database) {
       const months = Math.max(1, Math.floor((now - start) / (30 * DAY)) + 1);
       const keep = cancels ? Math.max(1, Math.min(months, Math.round(between(1, 4)))) : months;
       const canceledAt = cancels && keep < months ? start + keep * 30 * DAY - between(1, 10) * DAY : null;
-      insSub.run(id(), userId, "monthly", canceledAt ? "canceled" : "active", 2999, iso(start), iso(start + keep * 30 * DAY), iso(start + keep * 30 * DAY), canceledAt ? iso(canceledAt) : null);
+      insSub.run(id(), userId, "monthly", canceledAt ? "canceled" : "active", 3499, iso(start), iso(start + keep * 30 * DAY), iso(start + keep * 30 * DAY), canceledAt ? iso(canceledAt) : null);
       for (let m = 0; m < keep; m++) {
         const at = start + m * 30 * DAY;
         if (at > now) break;
-        insPay.run(id(), userId, "subscription_monthly", "NutriGoal membership (monthly)", 2999, null, iso(at));
+        insPay.run(id(), userId, "subscription_monthly", "NutriGoal membership (monthly)", 3499, null, iso(at));
         if (r() < 0.8) ticketFor(userId, at + between(1, 20) * DAY, "subscription", referrer);
         if (r() < 0.12) {
           const extraAt = at + between(5, 28) * DAY;
@@ -183,8 +183,8 @@ export function generateDemoHistory(conn: Database.Database) {
         }
       }
     } else if (plan < 0.42) {
-      insSub.run(id(), userId, "yearly", "active", 30000, iso(start), iso(start + 365 * DAY), iso(start + 30 * DAY), null);
-      insPay.run(id(), userId, "subscription_yearly", "NutriGoal membership (annual)", 30000, null, iso(start));
+      insSub.run(id(), userId, "yearly", "active", 36000, iso(start), iso(start + 365 * DAY), iso(start + 30 * DAY), null);
+      insPay.run(id(), userId, "subscription_yearly", "NutriGoal membership (annual)", 36000, null, iso(start));
       const n = Math.max(1, Math.floor((now - start) / (35 * DAY)));
       for (let k = 0; k < n; k++) ticketFor(userId, start + (k + between(0.1, 0.9)) * 35 * DAY, "subscription", referrer);
     } else if (plan < 0.82) {
@@ -193,7 +193,7 @@ export function generateDemoHistory(conn: Database.Database) {
       for (let k = 0; k < n; k++) {
         const at = start + between(0, 40) * DAY + k * between(20, 50) * DAY;
         const t = ticketFor(userId, at, "card", referrer);
-        if (t) insPay.run(id(), userId, "ticket", "Goal ticket (one-time)", 1999, t, iso(at + 60_000));
+        if (t) insPay.run(id(), userId, "ticket", "Goal ticket (one-time)", 2999, t, iso(at + 60_000));
       }
     }
     // The remaining ~18% signed up and built a profile but haven't bought anything yet.

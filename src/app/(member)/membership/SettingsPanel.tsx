@@ -7,6 +7,7 @@ import { PhotoScanButton } from "@/components/PhotoScan";
 import { Alert } from "@/components/ui";
 import { ListenButton } from "@/components/Voice";
 import { AvatarBuild, type AvatarLook } from "@/components/AvatarBuild";
+import { parseFeatures } from "@/lib/avatar-art";
 import { WEEKLY_RATES_LB, type Settings } from "@/lib/domain";
 
 type Goals = {
@@ -76,7 +77,7 @@ function SectionForm({ id, title, subtitle, children }: { id: string; title: str
 }
 
 function CharacterCard({ settings, preview }: { settings: Settings; preview: CharacterPreview }) {
-  const [look, setLook] = useState<AvatarLook>({ skinTone: settings.skin_tone, hairStyle: settings.hair_style, hairColor: settings.hair_color, facialHair: settings.facial_hair });
+  const [look, setLook] = useState<AvatarLook>({ skinTone: settings.skin_tone, hairStyle: settings.hair_style, hairColor: settings.hair_color, facialHair: settings.facial_hair, features: parseFeatures(settings.avatar_json, preview.sex) });
   const [scanBf, setScanBf] = useState<number | null>(null);
   return (
     <SectionForm id="character" title="Character" subtitle="How your animated build looks. Changes show in the preview right away; drag the slider or press play to see today vs. your goal.">

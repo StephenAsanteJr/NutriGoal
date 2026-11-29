@@ -1,5 +1,6 @@
 "use server";
 
+import { parseFeatures } from "@/lib/avatar-art";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import fs from "node:fs/promises";
@@ -177,6 +178,7 @@ export async function saveProfile(_: ProfileFormState, fd: FormData): Promise<Pr
     ...(SKIN_TONES.some((t) => t.id === tone) ? { skin_tone: tone as SkinToneId } : {}),
     ...(HAIR_STYLES.some((h) => h.id === hairStyle) ? { hair_style: hairStyle as HairStyleId } : {}),
     ...(HAIR_COLORS.some((c) => c.id === hairColor) ? { hair_color: hairColor } : {}),
+    ...(typeof fd.get("avatar_json") === "string" && fd.get("avatar_json") ? { avatar_json: JSON.stringify(parseFeatures(fd.get("avatar_json"), sex === "male" ? "male" : "female")) } : {}),
   });
 
   const firstTime = !user.onboarding_complete;

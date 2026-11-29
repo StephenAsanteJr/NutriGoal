@@ -4,6 +4,7 @@ import { hasDemoHistory, opsDashboard, parseFilters, RANGES } from "@/lib/analyt
 import { GOAL_TYPES } from "@/lib/domain";
 import { BarList, Funnel, LineChart } from "@/components/dash/Charts";
 import { DataTable, FilterBar, Kpi, Panel } from "@/components/dash/Parts";
+import { engagementSummary } from "@/lib/member-analytics";
 
 export const metadata: Metadata = { title: "Operations dashboard" };
 
@@ -12,6 +13,7 @@ export default async function OpsDashboard(props: PageProps<"/staff/ops">) {
   const f = parseFilters(await props.searchParams);
   const d = opsDashboard(f);
   const k = d.kpis;
+  const e = engagementSummary(30);
   const scope = [f.clinician && d.clinicianOptions.find((c) => c.id === f.clinician)?.name, f.goal && GOAL_TYPES.find((g) => g.id === f.goal)?.label].filter(Boolean).join(" · ");
 
   return (
@@ -79,6 +81,34 @@ export default async function OpsDashboard(props: PageProps<"/staff/ops">) {
           ]}
         />
       </Panel>
+
+      <section className="space-y-4" aria-labelledby="engagement">
+        <div>
+          <h2 id="engagement" className="font-display text-2xl">Member engagement</h2>
+          <p className="text-sm text-slate">
+            From first-party analytics cookies, members only and only with their consent ({e.tracked} of {e.members} members). Pages are recorded
+            without ids, form contents or health values. Last 30 days.
+          </p>
+        </div>
+        <div className="grid grid-cols-2 gap-px overflow-hidden rounded-[3px] border border-line bg-line md:grid-cols-4">
+          <Kpi label="Members sharing analytics" value={e.consentRate} format="pct" sub={`${e.tracked} of ${e.members} members`} />
+          <Kpi label="Active members, 7 days" value={e.active7} sub={`${e.active30} in the last 30 days`} />
+          <Kpi label="Page views, 30 days" value={e.views} />
+          <Kpi label="Pages per active member" value={e.perMember} format="decimal" />
+        </div>
+        <div className="grid grid-cols-1 gap-5 xl:grid-cols-[1.6fr_1fr]">
+          <Panel title="Daily page views and active members" subtitle="Hover for exact counts">
+            {e.views ? (
+              <LineChart labels={e.series.map((x) => x.label)} series={[{ name: "Page views", values: e.series.map((x) => x.views) }, { name: "Active members", values: e.series.map((x) => x.members) }]} />
+            ) : (
+              <p className="text-sm text-slate">No analytics yet. Members see a cookie choice the first time they sign in.</p>
+            )}
+          </Panel>
+          <Panel title="Most-used pages" subtitle="Page views, with how many members opened each">
+            {e.top.length ? <BarList items={e.top} /> : <p className="text-sm text-slate">Nothing recorded yet.</p>}
+          </Panel>
+        </div>
+      </section>
 
       <Panel title="Ticket log" subtitle="Every paid ticket in this period, newest first">
         <DataTable

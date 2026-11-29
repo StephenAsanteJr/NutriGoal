@@ -270,11 +270,11 @@ export function seedIfEmpty(conn: Database.Database) {
     );
     const pay = conn.prepare(`INSERT INTO payments (id, user_id, kind, description, amount_cents, card_brand, card_last4, ticket_id, created_at)
       VALUES (?, ?, ?, ?, ?, 'Visa', '4242', ?, ?)`);
-    pay.run("pay_demo_1", "u_member_jordan", "ticket", "Goal ticket NG-1001", 1999, 1, hoursAgo(76));
-    pay.run("pay_demo_2", "u_member_jordan", "ticket", "Goal ticket NG-1002", 1999, 2, hoursAgo(5));
-    pay.run("pay_demo_3", "u_member_priya", "subscription_monthly", "NutriGoal Membership · monthly", 2999, null, hoursAgo(21));
+    pay.run("pay_demo_1", "u_member_jordan", "ticket", "Goal ticket NG-1001", 2999, 1, hoursAgo(76));
+    pay.run("pay_demo_2", "u_member_jordan", "ticket", "Goal ticket NG-1002", 2999, 2, hoursAgo(5));
+    pay.run("pay_demo_3", "u_member_priya", "subscription_monthly", "NutriGoal Membership · monthly", 3499, null, hoursAgo(21));
     conn.prepare(`INSERT INTO subscriptions (id, user_id, plan, status, price_cents, started_at, renews_at, ticket_credits, credits_reset_at)
-      VALUES ('sub_demo_priya', 'u_member_priya', 'monthly', 'active', 2999, ?, ?, 0, ?)`).run(
+      VALUES ('sub_demo_priya', 'u_member_priya', 'monthly', 'active', 3499, ?, ?, 0, ?)`).run(
       hoursAgo(21), hoursFromNow(24 * 29), hoursFromNow(24 * 29));
     for (const p of partners) insertPartner.run({ ...p, tags: JSON.stringify(p.tags), goal_types: JSON.stringify(p.goal_types) });
     for (const a of addons) insertAddon.run(a);

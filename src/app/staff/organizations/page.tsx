@@ -93,8 +93,8 @@ export default async function Organizations() {
 
       <section>
         <h2 className="font-display text-2xl">Enterprise plans</h2>
-        <p className="mb-4 mt-1 text-sm text-slate">What customers see on the enterprise page and in their portal.</p>
-        <TierCards />
+        <p className="mb-4 mt-1 text-sm text-slate">Internal price list for quotes. Customers see the plans without prices and contact NutriGoal for a quote.</p>
+        <TierCards prices />
       </section>
 
       <section>

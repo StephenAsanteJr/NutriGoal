@@ -1,9 +1,10 @@
 import { useState } from "react";
+import { useRouter } from "expo-router";
 import { Text, View } from "react-native";
 import { useHome } from "@/lib/home";
 import { C, serif } from "@/lib/theme";
 import { Chip } from "@/components/Bubble";
-import { Body, Card, Loading, Screen, Title } from "@/components/UI";
+import { Body, Button, Card, Loading, Screen, Title } from "@/components/UI";
 import { Character } from "@/components/Character";
 import { FoodGuideCard } from "@/components/Foods";
 
@@ -11,6 +12,7 @@ export default function Build() {
   const { data: home } = useHome();
   const data = home?.role === "member" ? home : null;
   const [view, setView] = useState<"today" | "goal">("today");
+  const router = useRouter();
   if (!data) return <Loading />;
   if (!data.build)
     return (
@@ -33,6 +35,7 @@ export default function Build() {
         <Character sex={b.sex} heightCm={b.heightCm} weightKg={now ? b.weightKg : b.goalWeightKg} bodyFatPct={now ? b.bodyFatPct : b.goalBodyFatPct} look={data.look} height={330} ghost={now ? { weightKg: b.goalWeightKg, bodyFatPct: b.goalBodyFatPct } : { weightKg: b.weightKg, bodyFatPct: b.bodyFatPct }} />
         <Body muted>Dotted outline: {now ? "your goal" : "today"}</Body>
       </View>
+      <Button label="Edit my avatar" kind="dark" onPress={() => router.push("/avatar")} />
       <Card tone="ink">
         <Text style={{ color: C.greenFresh, fontWeight: "800", fontSize: 11, letterSpacing: 1.5 }}>BIOMETRIC CARD</Text>
         {[

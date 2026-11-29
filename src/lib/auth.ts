@@ -7,6 +7,7 @@ import path from "node:path";
 import crypto from "node:crypto";
 import { cache } from "react";
 import { db, DATA_DIR } from "./db";
+import { pendingDocs } from "./legal-accept";
 
 /**
  * member       — consumers who send goal tickets
@@ -101,6 +102,7 @@ export async function requireMember(opts: { allowIncompleteOnboarding?: boolean 
   const user = await getCurrentUser();
   if (!user) redirect("/login");
   if (user.role !== "member") redirect(homeFor(user));
+  if (pendingDocs(user).length) redirect("/legal/accept");
   if (!opts.allowIncompleteOnboarding && !user.onboarding_complete) redirect("/onboarding");
   return user;
 }
@@ -111,6 +113,7 @@ export async function requireStaff(roles: ("clinician" | "manager")[] = ["clinic
   if (!user) redirect("/login");
   if (!isCareTeam(user.role)) redirect(homeFor(user));
   if (user.staff_status !== "active") redirect("/pending");
+  if (pendingDocs(user).length) redirect("/legal/accept");
   if (!(roles as Role[]).includes(user.role)) redirect("/staff");
   return user;
 }
@@ -121,6 +124,7 @@ export async function requireOrgManager() {
   if (!user) redirect("/login");
   if (user.role !== "org_manager") redirect(homeFor(user));
   if (user.staff_status !== "active") redirect("/pending");
+  if (pendingDocs(user).length) redirect("/legal/accept");
   return user;
 }
 

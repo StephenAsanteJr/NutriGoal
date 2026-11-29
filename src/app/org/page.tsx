@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { requireOrgManager } from "@/lib/auth";
 import { getOrgForManager, orgReport } from "@/lib/org-wellness";
-import { MIN_GROUP, fmtCents, tierById } from "@/lib/enterprise";
+import { MIN_GROUP, tierById } from "@/lib/enterprise";
 import { pageOrigin } from "@/lib/origin";
 import { Kpi, Panel } from "@/components/dash/Parts";
 import { CopyLink } from "@/components/dash/CopyLink";
@@ -39,8 +39,11 @@ export default async function OrgWellness(props: PageProps<"/org">) {
 
       {sp.welcome === "1" && !sample && (
         <div className="card border-bcg-deep/30 bg-bcg-tint/50 p-5">
-          <div className="font-bold">Your organization is set up as a pilot</div>
-          <p className="mt-1 text-sm text-slate">Share your invite link with the people you&apos;re offering NutriGoal to. Totals appear here once {MIN_GROUP} or more have joined.</p>
+          <div className="font-bold">Welcome, nutrition champion. Your organization is set up as a pilot</div>
+          <p className="mt-1 text-sm text-slate">
+            Better health for your people starts with what they eat, and you&apos;re leading the way. Share your invite link with everyone you&apos;re
+            offering NutriGoal to; totals appear here once {MIN_GROUP} or more have joined.
+          </p>
           <div className="mt-3 max-w-xl"><CopyLink url={link} label="Your organization's invite link" /></div>
         </div>
       )}
@@ -75,11 +78,11 @@ export default async function OrgWellness(props: PageProps<"/org">) {
           <div className="font-display text-4xl text-ink">{r.plansDelivered30 ?? "–"}</div>
           <p className="text-sm text-slate">in the last 30 days · {r.plansDeliveredAll ?? "–"} since you joined</p>
         </Panel>
-        <Panel title="This month's bill" subtitle={`${tier.name} plan at today's enrollment`}>
-          <div className="font-display text-4xl text-ink">{fmtCents(r.monthlyBillCents)}</div>
+        <Panel title="Your plan" subtitle="Pricing is set in your quote">
+          <div className="font-display text-4xl text-ink">{tier.name}</div>
           <p className="text-sm text-slate">
-            {tier.flatCents ? `Pilot fee spread over ${tier.termMonths} months.` : `${r.enrolled.toLocaleString()} × ${fmtCents(tier.pmpmCents)} + ${fmtCents(tier.platformMonthlyCents)} platform.`}{" "}
-            <Link href="/org/plan" className="link">Full cost rundown</Link>
+            {org.status === "pilot" ? "Pilot" : org.status === "active" ? "Active contract" : "Paused"} · {tier.report}.{" "}
+            <Link href="/org/plan" className="link">Plan details and quotes</Link>
           </p>
         </Panel>
         <Panel title="Invite link" subtitle="Anyone with it can join; you never see who did">

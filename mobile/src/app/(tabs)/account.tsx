@@ -1,4 +1,6 @@
-import { Text, View } from "react-native";
+import { useEffect, useState } from "react";
+import { Switch, Text, View } from "react-native";
+import { disablePush, enablePush } from "@/lib/push";
 import { useRouter } from "expo-router";
 import { useSession } from "@/lib/session";
 import { usePlayer } from "@/lib/player";
@@ -19,6 +21,28 @@ export default function Account() {
   const member = data?.role === "member" ? data : null;
   const plan = member?.membership ? (member.membership.plan === "yearly" ? "Annual membership" : "Monthly membership") : null;
   const sub = data?.role === "clinician" ? data.credential : role ? ROLE_LABEL[role] : null;
+  const [push, setPush] = useState<boolean | null>(null);
+  const [pushBusy, setPushBusy] = useState(false);
+  const [pushNote, setPushNote] = useState<string | null>(null);
+  useEffect(() => {
+    call<{ pushEnabled?: boolean }>("me").then((m) => setPush(!!m.pushEnabled)).catch(() => setPush(false));
+  }, [call]);
+  const togglePush = async (on: boolean) => {
+    setPushBusy(true);
+    setPushNote(null);
+    try {
+      if (on) {
+        const r = await enablePush(call);
+        if (r.ok) setPush(true);
+        else setPushNote(r.message);
+      } else {
+        await disablePush(call);
+        setPush(false);
+      }
+    } finally {
+      setPushBusy(false);
+    }
+  };
 
   return (
     <Screen tab>
@@ -34,12 +58,26 @@ export default function Account() {
         <>
           <SectionLabel>Membership</SectionLabel>
           <RowGroup>
-            <Row icon="ribbon" tone={plan ? "green" : "ink"} title={plan ?? "No membership yet"} subtitle={plan ? `${member!.membership!.credits} ticket credit${member!.membership!.credits === 1 ? "" : "s"} left` : "$29.99/mo or $300/yr, one ticket every month"} subtitleTone={plan ? "green" : "muted"} onPress={() => web("/membership")} />
+            <Row icon="ribbon" tone={plan ? "green" : "ink"} title={plan ?? "No membership yet"} subtitle={plan ? `${member!.membership!.credits} ticket credit${member!.membership!.credits === 1 ? "" : "s"} left` : "$34.99/mo or $360/yr, one ticket every month"} subtitleTone={plan ? "green" : "muted"} onPress={() => web("/membership")} />
             <Row icon="receipt" tone="red" title="Payments and receipts" onPress={() => web("/payments")} />
             <Row icon="settings-outline" tone="red" title="Goals, units and reminders" subtitle="Your settings, like MyFitnessPal's" onPress={() => web("/membership?tab=settings")} />
           </RowGroup>
         </>
       )}
+
+      <SectionLabel>Notifications</SectionLabel>
+      <RowGroup>
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 12, padding: 14 }}>
+          <View style={{ flex: 1 }}>
+            <Text style={{ color: C.ink, fontWeight: "800" }}>Push notifications</Text>
+            <Text style={{ color: C.muted, fontSize: 13, marginTop: 2 }}>
+              {push ? "On for this phone. You'll get a heads-up when there's news, without any health details on your lock screen." : "Get a heads-up on this phone when a plan is ready, a ticket arrives or something needs you."}
+            </Text>
+          </View>
+          <Switch value={!!push} disabled={push === null || pushBusy} onValueChange={togglePush} trackColor={{ true: C.greenDeep, false: C.line }} accessibilityLabel="Push notifications" />
+        </View>
+      </RowGroup>
+      {pushNote && <Text style={{ color: C.red, fontSize: 13, marginTop: 6 }}>{pushNote}</Text>}
 
       <SectionLabel>Voice</SectionLabel>
       <RowGroup>

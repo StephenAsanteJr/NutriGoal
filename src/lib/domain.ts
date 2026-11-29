@@ -1,9 +1,9 @@
 // Shared domain constants for NutriGoal. Safe to import from client and server.
 
 export const PRICES = {
-  ticketOneTime: 1999, // $19.99 single ticket
-  subscriptionMonthly: 2999, // $29.99 / month
-  subscriptionYearly: 30000, // $300 / year
+  ticketOneTime: 2999, // $29.99 single ticket
+  subscriptionMonthly: 3499, // $34.99 / month
+  subscriptionYearly: 36000, // $360 / year
   extraTicketMember: 1499, // extra ticket for members once the monthly ticket is used
   supportPack: 799, // Daily Support Pack, $7.99 / month (included in membership)
 } as const;
@@ -100,9 +100,17 @@ export type SkinToneId = (typeof SKIN_TONES)[number]["id"];
 export const HAIR_STYLES = [
   { id: "short", label: "Short" },
   { id: "long", label: "Long" },
+  { id: "wavy", label: "Wavy" },
   { id: "curly", label: "Curly" },
+  { id: "afro", label: "Afro" },
+  { id: "locs", label: "Locs" },
+  { id: "braids", label: "Braids" },
   { id: "bun", label: "Bun" },
-  { id: "buzz", label: "Buzz / none" },
+  { id: "ponytail", label: "Ponytail" },
+  { id: "waves", label: "360 waves" },
+  { id: "spiky", label: "Spiky" },
+  { id: "buzz", label: "Buzz" },
+  { id: "bald", label: "Bald" },
 ] as const;
 export type HairStyleId = (typeof HAIR_STYLES)[number]["id"];
 
@@ -152,6 +160,8 @@ export type Settings = {
   hair_style: HairStyleId;
   hair_color: string;
   facial_hair: FacialHairId;
+  /** Bitmoji-style avatar options (lib/avatar-art.ts AvatarFeatures), as JSON. */
+  avatar_json: string | null;
   energy_unit: "kcal" | "kJ";
   water_unit: "oz" | "ml";
   calorie_goal_override: number | null;
@@ -179,6 +189,7 @@ export const DEFAULT_SETTINGS: Settings = {
   hair_style: "short",
   hair_color: "#2b1b12",
   facial_hair: "none",
+  avatar_json: null,
   energy_unit: "kcal",
   water_unit: "oz",
   calorie_goal_override: null,

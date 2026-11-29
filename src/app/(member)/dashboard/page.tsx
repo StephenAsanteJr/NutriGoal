@@ -57,7 +57,7 @@ export default async function Dashboard(props: PageProps<"/dashboard">) {
           medicationStage={profile!.medication_stage}
           source={profile!.source}
           updatedAt={profile!.updated_at}
-          look={lookFrom(getSettings(user.id))}
+          look={lookFrom(getSettings(user.id), input?.sex)}
         />
       ) : (
         <Alert tone="warn">

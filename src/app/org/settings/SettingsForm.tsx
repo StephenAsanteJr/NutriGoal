@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import { updateOrgSettings, type OrgFormState } from "@/actions/org";
-import { INDUSTRIES, TIERS } from "@/lib/enterprise";
+import { INDUSTRIES } from "@/lib/enterprise";
 import { Alert, Field } from "@/components/ui";
 
 export function OrgSettingsForm({ org }: { org: { name: string; industry: string | null; eligible: number; plan: string } }) {
@@ -25,11 +25,7 @@ export function OrgSettingsForm({ org }: { org: { name: string; industry: string
           <input id="eligible" name="eligible" inputMode="numeric" defaultValue={org.eligible} className="input" aria-invalid={!!fe.eligible} />
         </Field>
       </div>
-      <Field label="Plan" name="plan" hint="NutriGoal confirms plan changes before your next invoice.">
-        <select id="plan" name="plan" defaultValue={org.plan} className="input">
-          {TIERS.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
-        </select>
-      </Field>
+      <p className="text-xs text-muted">To change plans, request a quote on the Plan page. The NutriGoal team updates your plan once it&apos;s agreed.</p>
       <button className="btn-primary" disabled={pending}>{pending ? "Saving…" : "Save"}</button>
     </form>
   );

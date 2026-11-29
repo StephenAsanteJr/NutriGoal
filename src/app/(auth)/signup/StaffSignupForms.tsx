@@ -2,7 +2,7 @@
 
 import { useActionState, useState } from "react";
 import { signupClinician, signupManager, signupOrgManager, type FormState } from "@/actions/auth";
-import { INDUSTRIES, TIERS, fmtCents, suggestedTier } from "@/lib/enterprise";
+import { INDUSTRIES } from "@/lib/enterprise";
 import { GOAL_TYPES } from "@/lib/domain";
 import { Alert, Field } from "@/components/ui";
 import { DemographicsFields } from "@/components/DemographicsFields";
@@ -23,12 +23,25 @@ function Common({ fe }: { fe: Record<string, string> }) {
   );
 }
 
-function Consent({ fe, text }: { fe: Record<string, string>; text: string }) {
+const AGREEMENT = {
+  clinician: { href: "/legal/clinician", title: "Clinician Services Agreement" },
+  manager: null,
+  org: { href: "/legal/organization", title: "Organization Agreement" },
+} as const;
+
+/** One checkbox: the account type's text plus agreement to the Terms, its role agreement and the Privacy Policy. */
+function Consent({ fe, text, kind }: { fe: Record<string, string>; text: string; kind: keyof typeof AGREEMENT }) {
+  const a = AGREEMENT[kind];
   return (
     <div>
       <label className="flex items-start gap-3 text-sm text-slate">
         <input type="checkbox" name="consent" className="mt-0.5 h-4 w-4 accent-bcg-deep" />
-        <span>{text}</span>
+        <span>
+          {text} I agree to the <a href="/legal/terms" target="_blank" className="link">Terms of Service</a>
+          {a ? <> and the <a href={a.href} target="_blank" className="link">{a.title}</a></> : null}
+          {kind === "org" ? " on behalf of my organization" : ""}, including binding individual arbitration and the class-action waiver, and I
+          have read the <a href="/legal/privacy" target="_blank" className="link">Privacy Policy</a>.
+        </span>
       </label>
       {fe.consent && <p className="field-error">{fe.consent}</p>}
     </div>
@@ -165,7 +178,8 @@ export function ClinicianSignupForm() {
       </fieldset>
       <Consent
         fe={fe}
-        text="I hold an active license or credential in good standing, and I'll write and sign my own recommendations using methods I've proven in practice. NutriGoal may verify my license."
+        kind="clinician"
+        text="I hold an active license or credential in good standing and professional liability insurance, and I'll write and sign my own recommendations. NutriGoal may verify my license."
       />
       <button className="btn-primary w-full !py-3" disabled={pending}>
         {pending ? "Submitting…" : "Apply to join as a clinician"}
@@ -189,6 +203,7 @@ export function ManagerSignupForm({ owner = false }: { owner?: boolean }) {
       </Field>
       <Consent
         fe={fe}
+        kind="manager"
         text={owner ? "I'll access member information only to run NutriGoal's care operations." : "I'll access member information only to run NutriGoal's care operations, and I understand existing NutriGoal management must approve my account."}
       />
       <button className="btn-primary w-full !py-3" disabled={pending}>
@@ -203,8 +218,6 @@ export function OrgManagerSignupForm() {
   const [state, action, pending] = useActionState<FormState, FormData>(signupOrgManager, undefined);
   const [eligible, setEligible] = useState("");
   const fe = state?.fieldErrors ?? {};
-  const n = Number(eligible);
-  const hint = n > 0 ? suggestedTier(Math.round(n * 0.35)) : null;
   return (
     <form action={action} className="mt-6 space-y-5" noValidate>
       {state?.error && <Alert>{state.error}</Alert>}
@@ -227,19 +240,15 @@ export function OrgManagerSignupForm() {
         label="People you'd offer NutriGoal to"
         name="eligible"
         error={fe.eligible}
-        hint={hint ? `At a typical 35% enrollment that's about ${Math.round(n * 0.35).toLocaleString()} members: the ${hint.name} plan, ${fmtCents(hint.pmpmCents)} per enrolled member per month.` : "Employees, plan members or students who'd be eligible."}
+        hint="Employees, plan members or students who'd be eligible. Helps the NutriGoal team prepare your quote."
       >
         <input id="eligible" name="eligible" inputMode="numeric" value={eligible} onChange={(e) => setEligible(e.target.value.replace(/[^\d]/g, ""))} className="input" aria-invalid={!!fe.eligible} />
       </Field>
-      <Field label="Plan" name="plan" hint="Every organization starts as a pilot. You can change the plan later.">
-        <select id="plan" name="plan" className="input" defaultValue="">
-          <option value="">Size it to our enrollment</option>
-          {TIERS.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
-        </select>
-      </Field>
+      <p className="text-xs text-muted">Your account starts as a pilot with no charge until you agree a quote with the NutriGoal team.</p>
       <Consent
         fe={fe}
-        text="I understand our portal shows only de-identified totals for groups of 5 or more people. NutriGoal will never share a member's name, health information, tickets or plans with us."
+        kind="org"
+        text="I understand our portal shows only de-identified totals for groups of 5 or more people, and we'll never try to identify anyone or use NutriGoal for employment or coverage decisions."
       />
       <button className="btn-primary w-full !py-3" disabled={pending}>
         {pending ? "Creating…" : "Create the organization account"}
