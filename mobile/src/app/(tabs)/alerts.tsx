@@ -7,6 +7,7 @@ import { useHome } from "@/lib/home";
 import { C } from "@/lib/theme";
 import { Body, Loading, Screen, Title } from "@/components/UI";
 import { IconTile } from "@/components/Rows";
+import { EmptyState } from "@/components/Art";
 
 type N = { id: string; title: string; body: string; link: string | null; read_at: string | null; created_at: string };
 
@@ -31,7 +32,7 @@ export default function Alerts() {
           </Pressable>
         )}
       </View>
-      {data.notifications.length === 0 && <Body muted>You&apos;re all caught up.</Body>}
+      {data.notifications.length === 0 && <EmptyState icon="notifications" title="You're all caught up" body="Plan updates, nudges and reminders will show up here." tone="red" />}
       {data.notifications.length > 0 && (
         <View style={{ backgroundColor: C.white, borderRadius: 18, borderWidth: 1, borderColor: C.line, overflow: "hidden", marginTop: 8 }}>
           {data.notifications.map((n, i) => (

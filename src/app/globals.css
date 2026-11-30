@@ -137,3 +137,67 @@ body {
 @media print {
   .legal-doc { background: #fff; font-size: 11.5pt; }
 }
+
+/* ---------- Illustrations: icon motion and scroll reveals (components/art) ---------- */
+.ng-fill-accent { fill: #cc0000; stroke: none; }
+.ng-fill-bg { fill: #fff; }
+.ng-fill-current { fill: currentColor; stroke: none; }
+
+@keyframes ng-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2.5px); } }
+@keyframes ng-spin { to { transform: rotate(360deg); } }
+@keyframes ng-pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.14); opacity: 0.75; } }
+@keyframes ng-steam { 0% { opacity: 0; transform: translateY(2px); } 35% { opacity: 1; } 100% { opacity: 0; transform: translateY(-3px); } }
+@keyframes ng-trace { 0% { stroke-dashoffset: 34; } 45%, 65% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: -34; } }
+@keyframes ng-slide { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(-4px); } }
+@keyframes ng-slide-rev { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(4px); } }
+@keyframes ng-sway { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+@keyframes ng-needle { 0%, 100% { transform: rotate(-35deg); } 50% { transform: rotate(25deg); } }
+@keyframes ng-dot { 0%, 60%, 100% { opacity: 0.25; } 30% { opacity: 1; } }
+@keyframes ng-bob { 0% { transform: translateY(0) scale(1); } 40% { transform: translateY(-4px) scale(1.06); } 100% { transform: translateY(0) scale(1); } }
+@keyframes ng-drift { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(0, -10px); } }
+
+.ng-icon .ng-float { animation: ng-float 3.2s ease-in-out infinite; }
+.ng-icon .ng-spin { transform-box: view-box; transform-origin: 12px 12px; animation: ng-spin 8s linear infinite; }
+.ng-icon .ng-spin-slow { transform-box: view-box; transform-origin: 12px 12px; animation: ng-spin 14s linear infinite; }
+.ng-icon .ng-pulse { transform-box: fill-box; transform-origin: center; animation: ng-pulse 2.2s ease-in-out infinite; }
+.ng-icon .ng-steam { animation: ng-steam 2.6s ease-in-out infinite; }
+.ng-icon .ng-steam:nth-child(2) { animation-delay: 0.45s; }
+.ng-icon .ng-steam:nth-child(3) { animation-delay: 0.9s; }
+.ng-icon .ng-trace { stroke-dasharray: 34; animation: ng-trace 3.4s ease-in-out infinite; }
+.ng-icon .ng-slide { animation: ng-slide 3.6s ease-in-out infinite; }
+.ng-icon .ng-slide-rev { animation: ng-slide-rev 3.6s ease-in-out infinite; }
+.ng-icon .ng-sway { transform-box: fill-box; transform-origin: 20% 100%; animation: ng-sway 4s ease-in-out infinite; }
+.ng-icon .ng-needle { transform-box: view-box; transform-origin: 12px 11px; animation: ng-needle 3s ease-in-out infinite; }
+.ng-icon .ng-dot { animation: ng-dot 1.4s ease-in-out infinite; }
+.ng-icon .ng-dot:nth-child(2) { animation-delay: 0.2s; }
+.ng-icon .ng-dot:nth-child(3) { animation-delay: 0.4s; }
+.ng-icon .ng-draw { stroke-dasharray: 60; stroke-dashoffset: 0; transition: stroke-dashoffset 1.1s ease 0.25s; }
+.group:hover .ng-badge, .ng-badge:hover { animation: ng-bob 0.6s ease; }
+.ng-drift { animation: ng-drift 6s ease-in-out infinite; }
+
+/* Scroll reveal: [data-reveal] blocks fade up when they enter the screen (only once JS is running). */
+.reveal-ready [data-reveal] { transition: opacity 0.7s ease, transform 0.7s ease; transition-delay: var(--d, 0ms); }
+.reveal-ready [data-reveal]:not(.is-in) { opacity: 0; transform: translateY(18px); }
+.reveal-ready [data-reveal]:not(.is-in) .ng-draw { stroke-dashoffset: 60; }
+
+/* Hero illustration */
+@keyframes ng-check-loop { 0%, 8% { stroke-dashoffset: 30; } 22%, 85% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 30; } }
+@keyframes ng-sign { 0%, 30% { stroke-dashoffset: 140; } 60%, 88% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 140; } }
+@keyframes ng-row { 0%, 8% { opacity: 0.35; } 22%, 85% { opacity: 1; } 100% { opacity: 0.35; } }
+.ng-hero-check { stroke-dasharray: 30; animation: ng-check-loop 6s ease-in-out infinite; }
+.ng-hero-row { animation: ng-row 6s ease-in-out infinite; }
+.ng-hero-sign { stroke-dasharray: 140; animation: ng-sign 6s ease-in-out infinite; }
+.ng-hero-float { animation: ng-drift 5.5s ease-in-out infinite; }
+.ng-hero-hand { transform-box: fill-box; transform-origin: 50% 100%; animation: ng-spin 6s linear infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ng-icon *, .ng-badge, .ng-drift, .ng-hero-check, .ng-hero-row, .ng-hero-sign, .ng-hero-float, .ng-hero-hand { animation: none !important; }
+  .reveal-ready [data-reveal] { transition: none; }
+  .reveal-ready [data-reveal]:not(.is-in) { opacity: 1; transform: none; }
+  .reveal-ready [data-reveal]:not(.is-in) .ng-draw { stroke-dashoffset: 0; }
+}
+@keyframes ng-grow { 0% { transform: scaleX(0.15); } 25%, 85% { transform: scaleX(1); } 100% { transform: scaleX(0.15); } }
+@keyframes ng-line { 0%, 10% { stroke-dashoffset: 320; } 45%, 85% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: 320; } }
+.ng-grow { transform-box: fill-box; transform-origin: left center; animation: ng-grow 7s ease-in-out infinite; }
+.ng-line { stroke-dasharray: 320; animation: ng-line 7s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .ng-grow, .ng-line { animation: none !important; } }

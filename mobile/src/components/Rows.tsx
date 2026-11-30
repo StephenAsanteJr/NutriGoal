@@ -3,6 +3,7 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { Pressable, StyleSheet, View } from "react-native";
 import { Text } from "@/components/AppText";
 import { C } from "@/lib/theme";
+import { PulseHalo } from "./Art";
 
 export type IconName = React.ComponentProps<typeof Ionicons>["name"];
 export type Tone = "green" | "red" | "ink" | "warn";
@@ -96,6 +97,7 @@ export function HighlightCard({ icon, kicker, title, subtitle, action, onPress }
   return (
     <Pressable onPress={onPress} disabled={!onPress} accessibilityRole={onPress ? "button" : undefined} style={({ pressed }) => [s.hero, pressed && { opacity: 0.92 }]}>
       <View style={s.heroIcon}>
+        <PulseHalo size={42} />
         <Ionicons name={icon} size={22} color={C.ink} />
       </View>
       <View style={{ flex: 1, minWidth: 0 }}>

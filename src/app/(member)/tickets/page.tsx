@@ -4,6 +4,7 @@ import { requireMember } from "@/lib/auth";
 import { listTicketsForMember } from "@/lib/data";
 import { PageHeader, StatusPill, shortDate } from "@/components/ui";
 import { goalLabel, ticketNumber } from "@/lib/domain";
+import { IconBadge } from "@/components/art/Icons";
 
 export const metadata: Metadata = { title: "Tickets" };
 
@@ -48,7 +49,8 @@ export default async function TicketsPage() {
             {tickets.length === 0 && (
               <tr>
                 <td colSpan={5} className="px-6 py-12 text-center text-slate">
-                  No tickets yet. <Link href="/tickets/new" className="link">Open your first one</Link>.
+                  <IconBadge name="ticket" size="lg" className="ng-drift mb-3" />
+                  <div>No tickets yet. <Link href="/tickets/new" className="link">Open your first one</Link>.</div>
                 </td>
               </tr>
             )}

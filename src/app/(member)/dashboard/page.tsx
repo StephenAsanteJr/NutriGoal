@@ -6,6 +6,7 @@ import { BuildPanel, lookFrom, memberCode } from "@/components/BuildPanel";
 import { hasMarketplaceAccess } from "@/lib/access";
 import { Alert, PageHeader, StatusPill, timeAgo } from "@/components/ui";
 import { MEMBERSHIP, PARTNER_CATEGORIES, PRICES, goalLabel, money, ticketNumber } from "@/lib/domain";
+import { IconBadge } from "@/components/art/Icons";
 
 export const metadata: Metadata = { title: "My build" };
 
@@ -81,6 +82,7 @@ export default async function Dashboard(props: PageProps<"/dashboard">) {
           )}
           {tickets.length === 0 ? (
             <div className="px-6 py-10 text-center">
+              <IconBadge name="target" size="lg" className="ng-drift mb-3" />
               <p className="font-display text-2xl">No tickets yet</p>
               <p className="mx-auto mt-2 max-w-md text-sm text-slate">
                 Describe one nutrition goal, what you eat, and what gets in the way. A physician or dietitian answers within{" "}

@@ -4,6 +4,7 @@ import { requireStaff } from "@/lib/auth";
 import { TOPICS, listContactRequests } from "@/lib/contact";
 import { setContactStatus } from "@/actions/contact";
 import { shortDate } from "@/components/ui";
+import { IconBadge } from "@/components/art/Icons";
 
 export const metadata: Metadata = { title: "Inbox" };
 
@@ -32,7 +33,10 @@ export default async function Inbox(props: PageProps<"/staff/inbox">) {
         {chip("New only", "/staff/inbox?status=new", status === "new")}
       </div>
       {rows.length === 0 ? (
-        <p className="card px-6 py-5 text-sm text-slate">Nothing here yet.</p>
+        <div className="card px-6 py-10 text-center text-sm text-slate">
+          <IconBadge name="chat" size="lg" className="ng-drift mb-3" />
+          <p>Nothing here yet.</p>
+        </div>
       ) : (
         <ul className="card divide-y divide-line">
           {rows.map((r) => (

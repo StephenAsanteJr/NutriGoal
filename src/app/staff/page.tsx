@@ -5,6 +5,7 @@ import { db } from "@/lib/db";
 import { listClinicians, listTicketsForStaff, nudgeCounts, type TicketWithPeople } from "@/lib/data";
 import { goalLabel, money, ticketNumber } from "@/lib/domain";
 import { PageHeader, StatusPill, hoursUntil, isoDaysAgo, timeAgo } from "@/components/ui";
+import { IconBadge } from "@/components/art/Icons";
 
 export const metadata: Metadata = { title: "Clinician portal" };
 
@@ -110,7 +111,13 @@ function Kpi({ label, value, sub, tone }: { label: string; value: string; sub?: 
 
 function QueueTable({ tickets, showClinician }: { tickets: TicketWithPeople[]; showClinician: boolean }) {
   const nudges = nudgeCounts();
-  if (!tickets.length) return <p className="px-6 py-10 text-center text-sm text-slate">Nothing here right now.</p>;
+  if (!tickets.length)
+    return (
+      <div className="px-6 py-10 text-center text-sm text-slate">
+        <IconBadge name="clipboard" size="lg" className="ng-drift mb-3" />
+        <p>Nothing here right now.</p>
+      </div>
+    );
   return (
     <table className="w-full min-w-[820px] text-sm">
       <thead>

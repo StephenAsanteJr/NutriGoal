@@ -7,6 +7,7 @@ import { markAllNotificationsRead } from "@/actions/marketplace";
 import { TopNav } from "@/components/TopNav";
 import { MobileNav } from "@/components/MobileNav";
 import { PageHeader, timeAgo } from "@/components/ui";
+import { IconBadge } from "@/components/art/Icons";
 
 export const metadata: Metadata = { title: "Notifications" };
 
@@ -29,7 +30,12 @@ export default async function NotificationsPage() {
           }
         />
         <ul className="card">
-          {items.length === 0 && <li className="px-6 py-10 text-center text-sm text-slate">You&apos;re all caught up.</li>}
+          {items.length === 0 && (
+            <li className="px-6 py-10 text-center text-sm text-slate">
+              <IconBadge name="check" size="lg" className="ng-drift mb-3" />
+              <div>You&apos;re all caught up.</div>
+            </li>
+          )}
           {items.map((n) => (
             <li key={n.id} className="border-b border-line last:border-0">
               <Link href={n.link ?? "#"} className="flex gap-4 px-6 py-4 hover:bg-mist">

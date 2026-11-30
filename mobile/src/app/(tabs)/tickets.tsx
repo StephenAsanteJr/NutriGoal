@@ -2,8 +2,9 @@ import { useRouter } from "expo-router";
 import { useData } from "@/lib/useData";
 import { useSession } from "@/lib/session";
 import { dueText, type TicketSummary } from "@/lib/home";
-import { Body, ErrorText, Loading, Screen, Title } from "@/components/UI";
+import { ErrorText, Loading, Screen, Title } from "@/components/UI";
 import { Row, RowGroup, SectionLabel, type IconName, type Tone } from "@/components/Rows";
+import { EmptyState } from "@/components/Art";
 
 function look(t: TicketSummary): { icon: IconName; tone: Tone } {
   if (t.status === "responded") return { icon: "checkmark-circle", tone: "green" };
@@ -41,7 +42,13 @@ export default function Tickets() {
     <Screen tab>
       <Title>{role === "member" ? "My tickets" : role === "clinician" ? "My queue" : "All tickets"}</Title>
       <ErrorText>{error}</ErrorText>
-      {list.length === 0 && <Body muted>Nothing here yet.</Body>}
+      {list.length === 0 && !error && (
+        <EmptyState
+          icon={role === "member" ? "document-text" : "file-tray"}
+          title={role === "member" ? "No tickets yet" : "Your queue is clear"}
+          body={role === "member" ? "Send one nutrition goal and a clinician writes your plan within 48 hours." : "New tickets show up here as soon as they're routed to you."}
+        />
+      )}
       {open.length > 0 && (
         <>
           <SectionLabel>{role === "member" ? "In progress" : "Open"}</SectionLabel>

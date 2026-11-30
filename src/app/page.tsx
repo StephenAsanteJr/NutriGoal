@@ -3,14 +3,18 @@ import { redirect } from "next/navigation";
 import { Logo, LogoLockup } from "@/components/Logo";
 import { getCurrentUser, homeFor } from "@/lib/auth";
 import { PRICES, money } from "@/lib/domain";
+import { Icon, IconBadge, type IconName } from "@/components/art/Icons";
+import { HeroArt } from "@/components/art/HeroArt";
 
 const STEPS = [
-  { n: "01", title: "Build your profile", body: "Enter your health data or upload your latest checkup report. We turn it into a physical build and biometric card." },
-  { n: "02", title: "Open a goal ticket", body: "One goal at a time: what you eat, what gets in the way, and the exact target you want to hit." },
-  { n: "03", title: "Pay once or join", body: `${money(PRICES.ticketOneTime)} for a single ticket, or a membership that includes a ticket every month.` },
-  { n: "04", title: "A clinician writes back", body: "Plain rules route your ticket to a matched physician or dietitian. They read it and write your plan." },
-  { n: "05", title: "Follow 5–6 clear steps", body: "A concise recommendation up top and 5–6 action steps, each with a timeframe, within 48 hours." },
+  { n: "01", icon: "person" as IconName, title: "Build your profile", body: "Enter your health data or upload your latest checkup report. We turn it into a physical build and biometric card." },
+  { n: "02", icon: "ticket" as IconName, title: "Open a goal ticket", body: "One goal at a time: what you eat, what gets in the way, and the exact target you want to hit." },
+  { n: "03", icon: "card" as IconName, title: "Pay once or join", body: `${money(PRICES.ticketOneTime)} for a single ticket, or a membership that includes a ticket every month.` },
+  { n: "04", icon: "chat" as IconName, title: "A clinician writes back", body: "Plain rules route your ticket to a matched physician or dietitian. They read it and write your plan." },
+  { n: "05", icon: "clipboard" as IconName, title: "Follow 5–6 clear steps", body: "A concise recommendation up top and 5–6 action steps, each with a timeframe, within 48 hours." },
 ];
+
+const BENEFIT_ICON: Record<string, IconName> = { Cost: "coin", Human: "person", Personalization: "sliders", Privacy: "lock", "On-demand": "phone" };
 
 // "Benefits of NutriGoal": plain-language comparisons, two lines or less per point.
 const BENEFITS: { title: string; points: [string, string][] }[] = [
@@ -91,16 +95,22 @@ export default async function Landing() {
             <p className="mt-4 text-xs text-white/50">Free to sign up and build your profile. Pay only when you send a ticket.</p>
           </div>
 
-          <div className="grid grid-cols-2 gap-px self-end overflow-hidden rounded-[3px] bg-white/15">
-            {[
-              ["48 hrs", "to a written plan from a real clinician"],
-              ["5–6", "actionable steps, each with a timeframe"],
-              [money(PRICES.ticketOneTime), "per ticket vs. $75–150 for a dietitian visit"],
-              ["0", "AI-written plans: a credentialed person writes and signs every one"],
-            ].map(([k, v]) => (
-              <div key={k} className="bg-ink/80 p-6">
-                <div className="font-display text-4xl text-white">{k}</div>
-                <div className="mt-2 text-sm text-white/70">{v}</div>
+          <div className="relative mx-auto w-full max-w-[440px] lg:max-w-none" data-reveal style={{ ["--d" as string]: "150ms" }}>
+            <HeroArt className="h-auto w-full max-w-[520px]" />
+          </div>
+        </div>
+        <div className="relative mx-auto mt-14 max-w-7xl px-6">
+          <div className="grid grid-cols-2 gap-px overflow-hidden rounded-[3px] bg-white/15 md:grid-cols-4">
+            {([
+              ["clock", "48 hrs", "to a written plan from a real clinician"],
+              ["clipboard", "5–6", "actionable steps, each with a timeframe"],
+              ["coin", money(PRICES.ticketOneTime), "per ticket vs. $75–150 for a dietitian visit"],
+              ["stethoscope", "0", "AI-written plans: a credentialed person writes and signs every one"],
+            ] as [IconName, string, string][]).map(([icon, k, v], i) => (
+              <div key={k} className="group bg-ink/80 p-6" data-reveal style={{ ["--d" as string]: `${i * 90}ms` }}>
+                <IconBadge name={icon} tone="dark" size="sm" />
+                <div className="font-display mt-3 text-4xl text-white">{k}</div>
+                <div className="mt-1 text-sm text-white/70">{v}</div>
               </div>
             ))}
           </div>
@@ -129,9 +139,9 @@ export default async function Landing() {
               ["Proven before it's passed on", "Recommendations come from methods our clinicians have used, tested and seen work in practice, backed by evidence, not trends or a chatbot's guess."],
               ["Built for busy people who invest in themselves", "For people short on time or energy but ready to invest in their nutritional health. This is self-healthcare: expert direction without weeks of research or appointments."],
             ].map(([t, b], i) => (
-              <div key={t} className="bg-white p-6">
-                <div className={`font-display text-3xl ${["text-bcg-deep", "text-bain", "text-bcg-deep"][i]}`}>0{i + 1}</div>
-                <div className="font-display mt-2 text-2xl leading-snug text-ink">{t}</div>
+              <div key={t} className="group bg-white p-6" data-reveal style={{ ["--d" as string]: `${i * 120}ms` }}>
+                <IconBadge name={(["stethoscope", "shield", "clock"] as IconName[])[i]} tone={i === 1 ? "red" : "green"} />
+                <div className="font-display mt-4 text-2xl leading-snug text-ink">{t}</div>
                 <p className="mt-3 text-sm text-slate">{b}</p>
               </div>
             ))}
@@ -149,9 +159,10 @@ export default async function Landing() {
               ["member", "For members", "Get a written plan for one goal at a time from a physician or dietitian.", "Sign up as a member"],
               ["clinician", "For clinicians", "MDs, DOs, registered dietitians and nutritionists: answer tickets in your specialty, on your schedule.", "Apply as a clinician"],
               ["org", "For organizations", "Enhance employee wellness starting with nutrition. Be the first champion of your people's health for a happier, more productive workforce, and see only de-identified totals.", "Set up an organization"],
-            ].map(([role, title, body, cta]) => (
-              <div key={role} className="card flex flex-col p-6">
-                <div className="font-bold">{title}</div>
+            ].map(([role, title, body, cta], i) => (
+              <div key={role} className="group card flex flex-col p-6" data-reveal style={{ ["--d" as string]: `${i * 120}ms` }}>
+                <IconBadge name={(["person", "stethoscope", "building"] as IconName[])[i]} tone={i === 1 ? "red" : "green"} />
+                <div className="mt-4 font-bold">{title}</div>
                 <p className="mt-2 flex-1 text-sm text-slate">{body}</p>
                 <Link href={`/signup?role=${role}`} className={`mt-5 ${role === "member" ? "btn-primary" : "btn-outline"}`}>{cta}</Link>
                 {role === "member" && <Link href="/signup?role=member&path=org" className="link mt-3 text-center text-sm">Joining through your employer? →</Link>}
@@ -172,10 +183,13 @@ export default async function Landing() {
           <div className="eyebrow">How a goal ticket works</div>
           <h2 className="font-display mt-3 max-w-3xl text-4xl leading-tight">One goal, one plan, written by a clinician who knows that kind of goal</h2>
           <ol className="mt-12 grid grid-cols-1 gap-px overflow-hidden rounded-[3px] bg-line md:grid-cols-5">
-            {STEPS.map((s) => (
-              <li key={s.n} className="bg-white p-6">
-                <div className={`font-display text-3xl ${["text-bcg-deep", "text-bain"][(Number(s.n) - 1) % 2]}`}>{s.n}</div>
-                <div className="mt-3 font-bold">{s.title}</div>
+            {STEPS.map((s, i) => (
+              <li key={s.n} className="group relative bg-white p-6" data-reveal style={{ ["--d" as string]: `${i * 110}ms` }}>
+                <div className="flex items-center justify-between">
+                  <IconBadge name={s.icon} tone={i % 2 ? "red" : "green"} />
+                  <span className={`font-display text-2xl ${i % 2 ? "text-bain/40" : "text-bcg-deep/40"}`}>{s.n}</span>
+                </div>
+                <div className="mt-4 font-bold">{s.title}</div>
                 <p className="mt-2 text-sm text-slate">{s.body}</p>
               </li>
             ))}
@@ -189,13 +203,16 @@ export default async function Landing() {
           <div className="eyebrow">Benefits of NutriGoal</div>
           <h2 className="font-display mt-3 max-w-3xl text-4xl leading-tight">Expert nutrition help that fits your life and your budget</h2>
           <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-2">
-            {BENEFITS.map((b) => (
-              <article key={b.title} className="card p-6 sm:p-8">
-                <h3 className="font-display text-2xl">{b.title}</h3>
+            {BENEFITS.map((b, bi) => (
+              <article key={b.title} className="card p-6 sm:p-8" data-reveal style={{ ["--d" as string]: `${bi * 150}ms` }}>
+                <div className="flex items-center gap-3">
+                  <IconBadge name={bi ? "heart" : "bowl"} tone={bi ? "red" : "green"} />
+                  <h3 className="font-display text-2xl">{b.title}</h3>
+                </div>
                 <ul className="mt-5 space-y-4">
                   {b.points.map(([label, text], i) => (
-                    <li key={label} className="flex gap-3">
-                      <span className={`mt-2 h-2 w-2 shrink-0 rounded-full ${i % 2 ? "bg-bain" : "bg-bcg"}`} aria-hidden />
+                    <li key={label} className="group flex gap-3">
+                      <IconBadge name={BENEFIT_ICON[label] ?? "check"} tone={i % 2 ? "red" : "green"} size="sm" />
                       <p className="text-[15px] leading-snug text-slate">
                         <strong className="font-semibold text-ink">{label}:</strong> {text}
                       </p>
@@ -221,13 +238,13 @@ export default async function Landing() {
             </p>
           </div>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div className="card p-6">
-              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-bcg-tint text-bcg-deep" aria-hidden>✎</div>
+            <div className="group card p-6" data-reveal>
+              <IconBadge name="pencil" />
               <h3 className="mt-4 text-lg font-bold">Enter it yourself</h3>
               <p className="mt-2 text-sm text-slate">Age, height, weight, body fat, meals, calories, activity and the goal you want, with a timeframe the platform checks is safe.</p>
             </div>
-            <div className="card p-6">
-              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-bcg-tint text-bcg-deep" aria-hidden>⇪</div>
+            <div className="group card p-6" data-reveal style={{ ["--d" as string]: "120ms" }}>
+              <IconBadge name="upload" tone="red" />
               <h3 className="mt-4 text-lg font-bold">Upload your checkup</h3>
               <p className="mt-2 text-sm text-slate">Add your latest report from a healthcare provider. We pull out labs like A1C and cholesterol, then you confirm and fill any gaps.</p>
             </div>
@@ -242,12 +259,14 @@ export default async function Landing() {
           <h2 className="font-display mt-3 text-4xl">Pay per ticket, or join for a ticket every month</h2>
           <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-3">
             <PriceCard
+              icon="ticket"
               name="Single ticket"
               price={money(PRICES.ticketOneTime)}
               unit="one time"
               points={["One goal, one written plan", "Matched physician or dietitian", "Response within 48 hours"]}
             />
             <PriceCard
+              icon="repeat"
               featured
               name="Membership"
               price={money(PRICES.subscriptionMonthly)}
@@ -255,6 +274,7 @@ export default async function Landing() {
               points={["1 goal ticket every month", `Daily Support Pack (${money(PRICES.supportPack)}/mo value)`, `Extra tickets at ${money(PRICES.extraTicketMember)}`, "Member offers from verified partners"]}
             />
             <PriceCard
+              icon="calendar"
               name="Membership · annual"
               price={money(PRICES.subscriptionYearly)}
               unit="per year"
@@ -276,14 +296,15 @@ export default async function Landing() {
             </p>
           </div>
           <div className="grid grid-cols-2 gap-px overflow-hidden rounded-[3px] bg-white/15">
-            {[
-              ["Grocers", "Plan-built carts and budget staples"],
-              ["Retailers", "Tested protein, scales and prep gear"],
-              ["Pharmacies", "Refill sync and walk-in lab panels"],
-              ["Trainers near you", "Certified trainers within 5–10 miles"],
-            ].map(([k, v]) => (
-              <div key={k} className="bg-ink p-6">
-                <div className="font-bold">{k}</div>
+            {([
+              ["cart", "Grocers", "Plan-built carts and budget staples"],
+              ["bag", "Retailers", "Tested protein, scales and prep gear"],
+              ["pill", "Pharmacies", "Refill sync and walk-in lab panels"],
+              ["dumbbell", "Trainers near you", "Certified trainers within 5–10 miles"],
+            ] as [IconName, string, string][]).map(([icon, k, v], i) => (
+              <div key={k} className="group bg-ink p-6" data-reveal style={{ ["--d" as string]: `${i * 100}ms` }}>
+                <IconBadge name={icon} tone="dark" size="sm" />
+                <div className="mt-3 font-bold">{k}</div>
                 <div className="mt-1 text-sm text-white/70">{v}</div>
               </div>
             ))}
@@ -304,11 +325,14 @@ export default async function Landing() {
   );
 }
 
-function PriceCard({ name, price, unit, points, featured }: { name: string; price: string; unit: string; points: string[]; featured?: boolean }) {
+function PriceCard({ name, price, unit, points, featured, icon }: { name: string; price: string; unit: string; points: string[]; featured?: boolean; icon: IconName }) {
   return (
-    <div className={`card flex flex-col p-7 ${featured ? "border-bain ring-1 ring-bain" : ""}`}>
-      {featured && <div className="mb-3 self-start rounded-full bg-bcg-tint px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-bcg-deep">Most value</div>}
-      <div className="font-bold">{name}</div>
+    <div className={`group card flex flex-col p-7 ${featured ? "border-bain ring-1 ring-bain" : ""}`} data-reveal>
+      <div className="flex items-start justify-between gap-3">
+        <IconBadge name={icon} tone={featured ? "red" : "green"} />
+        {featured && <div className="rounded-full bg-bcg-tint px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-bcg-deep">Most value</div>}
+      </div>
+      <div className="mt-4 font-bold">{name}</div>
       <div className="mt-3 flex items-baseline gap-2">
         <span className="font-display text-5xl">{price}</span>
         <span className="text-sm text-muted">{unit}</span>
@@ -316,7 +340,7 @@ function PriceCard({ name, price, unit, points, featured }: { name: string; pric
       <ul className="mt-6 flex-1 space-y-2.5 text-sm text-slate">
         {points.map((p) => (
           <li key={p} className="flex gap-2">
-            <span className="font-bold text-bcg-deep" aria-hidden>✓</span>
+            <Icon name="check" className="mt-0.5 h-4 w-4 shrink-0 text-bcg-deep" />
             {p}
           </li>
         ))}
