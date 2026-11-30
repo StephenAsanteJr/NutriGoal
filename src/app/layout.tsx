@@ -1,20 +1,14 @@
 import type { Metadata, Viewport } from "next";
 import { RegisterSW } from "@/components/RegisterSW";
 import { ReadAloudBar } from "@/components/ReadAloud";
-import { Bodoni_Moda, Montserrat } from "next/font/google";
+import { Oswald } from "next/font/google";
 import "./globals.css";
 
-const bodoni = Bodoni_Moda({
-  variable: "--font-bodoni",
+// One typeface across the whole site (legal documents use a contract serif instead; see globals.css).
+const oswald = Oswald({
+  variable: "--font-oswald",
   subsets: ["latin"],
-  display: "swap",
-});
-
-// Wordmark face, matching the NUTRI GOAL logo lettering.
-const montserrat = Montserrat({
-  variable: "--font-montserrat",
-  subsets: ["latin"],
-  weight: ["700", "800"],
+  weight: ["300", "400", "500", "600", "700"],
   display: "swap",
 });
 
@@ -40,7 +34,7 @@ const showDemoBanner = process.env.NUTRIGOAL_DEMO_BANNER === "on";
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${bodoni.variable} ${montserrat.variable} h-full`}>
+    <html lang="en" className={`${oswald.variable} h-full`}>
       <body className="flex min-h-full flex-col bg-white text-ink">
         {showDemoBanner && (
           <div role="note" className="bg-amber-100 px-4 py-2 text-center text-sm text-ink">

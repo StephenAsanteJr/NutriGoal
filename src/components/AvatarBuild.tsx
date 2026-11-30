@@ -114,7 +114,7 @@ export function AvatarBuild(p: Props) {
         {Array.from({ length: 11 }, (_, i) => start.topY + (start.heightPx * i) / 10).map((y, i) => (
           <line key={i} x1={i % 5 === 0 ? 14 : 18} x2="22" y1={y} y2={y} stroke="#77847b" strokeWidth="0.8" />
         ))}
-        <text x="8" y={start.topY - 8} fontSize="9" fill="#4b5a51" fontFamily="Arial" fontWeight="700">
+        <text x="8" y={start.topY - 8} fontSize="9" fill="#4b5a51" fontWeight="700">
           {p.heightLabel}
         </text>
         <ellipse cx={VIEW.centerX} cy={VIEW.ground + 3} rx="64" ry="5" fill="#0c2b15" opacity="0.1" />

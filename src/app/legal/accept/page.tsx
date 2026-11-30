@@ -4,7 +4,7 @@ import { getCurrentUser, homeFor } from "@/lib/auth";
 import { DOCS, LEGAL, type DocId } from "@/lib/legal";
 import { pendingDocs } from "@/lib/legal-accept";
 import { logout } from "@/actions/auth";
-import { LegalShell } from "../shell";
+import { LegalShell, Paper } from "../shell";
 import { AcceptForm } from "./AcceptForm";
 
 export const metadata: Metadata = { title: "Review our terms" };
@@ -29,17 +29,19 @@ export default async function AcceptLegal(props: PageProps<"/legal/accept">) {
   if (!pending.length) redirect(next.startsWith("/") && !next.startsWith("//") ? next : homeFor(user));
   return (
     <LegalShell>
-      <div className="mx-auto max-w-2xl">
-        <div className="eyebrow">Before you continue</div>
-        <h1 className="font-display mt-2 text-4xl">Please review our terms</h1>
-        <p className="mb-6 mt-2 text-sm text-slate">
-          {user.name}, NutriGoal&apos;s terms took effect {LEGAL.effective}. Please read and accept the documents that apply to your account.
+      <Paper>
+        <h1 className="text-center text-[22px] font-bold tracking-[0.06em]">ACCEPTANCE OF TERMS</h1>
+        <p className="mt-2 text-center text-[14px]">Effective Date: {LEGAL.effective}</p>
+        <hr className="my-7 border-black" />
+        <p className="mb-6 text-justify">
+          {user.name}, before you continue, please read each document below and indicate your agreement. Your acceptance is recorded with the
+          document version and date.
         </p>
         <AcceptForm docs={pending.map((d) => ({ id: d, title: DOCS[d].title, label: LABEL[d] }))} next={next} />
         <form action={logout} className="mt-4 text-center">
-          <button className="text-sm text-slate underline">Sign out instead</button>
+          <button className="text-[14px] text-black underline">Sign out instead</button>
         </form>
-      </div>
+      </Paper>
     </LegalShell>
   );
 }

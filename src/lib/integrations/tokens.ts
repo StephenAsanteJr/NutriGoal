@@ -5,6 +5,7 @@ import "server-only";
 import crypto from "node:crypto";
 import { db, newId, nowIso } from "../db";
 import type { User } from "../auth";
+import { managementBlocked } from "@/lib/management-access";
 
 export type TokenScope = "integrations" | "mobile" | "handoff";
 
@@ -31,6 +32,7 @@ export function userFromRequest(req: Request, scope: TokenScope): User | null {
     .get(hash(m[1]), scope) as (User & { token_id: string }) | undefined;
   if (!row) return null;
   if (row.role !== "member" && row.staff_status !== "active") return null;
+  if (managementBlocked(row)) return null;
   db().prepare("UPDATE api_tokens SET last_used_at = ? WHERE id = ?").run(nowIso(), row.token_id);
   const { token_id: _ignored, ...user } = row;
   void _ignored;

@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View, type ScrollViewInstance, type TextInputInstance } from "react-native";
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View, type ScrollViewInstance, type TextInputInstance } from "react-native";
+import { Text, TextInput } from "@/components/AppText";
 import { useRouter } from "expo-router";
 import { useSession } from "@/lib/session";
 import { openWeb } from "@/lib/web";

@@ -31,7 +31,8 @@ import { demographicsSummary, getDemographics } from "@/lib/demographics";
 import { pendingDocs, recordAcceptance } from "@/lib/legal-accept";
 import { parseFeatures } from "@/lib/avatar-art";
 import { pushEnabled, registerPushToken, removePushTokens, validPushToken } from "@/lib/push";
-import { DOCS, type DocId } from "@/lib/legal";
+import { MANAGEMENT_DENIED, managementBlocked } from "@/lib/management-access";
+import { DOCS, DOC_ORDER, LEGAL, contractPreamble, contractSections, type DocId } from "@/lib/legal";
 import { tierById } from "@/lib/enterprise";
 
 type Ctx = { params: Promise<{ path: string[] }> };
@@ -174,6 +175,13 @@ export async function GET(req: Request, ctx: Ctx) {
   const path = (await ctx.params).path.join("/");
   // Public: which "Continue with…" buttons the app should show.
   if (path === "auth/providers") return json({ providers: enabledProviders(), start: `${publicOrigin(req)}/auth/oauth` });
+  // Public: legal documents, laid out by the app like printed contracts.
+  if (path === "legal") return json({ name: LEGAL.name, effective: LEGAL.effective, docs: DOC_ORDER.map((id) => ({ id, title: DOCS[id].title, audience: DOCS[id].audience })) });
+  const lm = path.match(/^legal\/([a-z]+)$/);
+  if (lm && lm[1] in DOCS) {
+    const d = DOCS[lm[1] as DocId];
+    return json({ name: LEGAL.name, effective: LEGAL.effective, id: d.id, title: d.title, audience: d.audience, version: d.version, preamble: contractPreamble(d), sections: contractSections(d) });
+  }
   const user = userFromRequest(req, "mobile");
   if (!user) return json({ error: "Please sign in again." }, 401);
   const origin = publicOrigin(req);
@@ -269,10 +277,11 @@ export async function POST(req: Request, ctx: Ctx) {
 
   if (path === "login") {
     const email = String(body.email ?? "").trim().toLowerCase();
-    const row = db().prepare("SELECT id, password_hash, role, name, onboarding_complete, staff_status FROM users WHERE email = ?").get(email) as
-      | { id: string; password_hash: string; role: string; name: string; onboarding_complete: number; staff_status: string }
+    const row = db().prepare("SELECT id, email, password_hash, role, name, onboarding_complete, staff_status FROM users WHERE email = ?").get(email) as
+      | { id: string; email: string; password_hash: string; role: string; name: string; onboarding_complete: number; staff_status: string }
       | undefined;
     if (!row || !(await bcrypt.compare(String(body.password ?? ""), row.password_hash))) return json({ error: "That email and password don't match an account." }, 401);
+    if (managementBlocked(row)) return json({ error: MANAGEMENT_DENIED }, 403);
     if (row.role === "member" && !row.onboarding_complete) return json({ error: "Finish building your profile on the website first, then sign in here." }, 403);
     if (row.role !== "member" && row.staff_status !== "active") return json({ error: "Your account is waiting for approval by a NutriGoal manager." }, 403);
     return json({ token: createToken(row.id, "NutriGoal mobile app", "mobile"), user: { name: row.name, role: row.role } });
@@ -282,10 +291,11 @@ export async function POST(req: Request, ctx: Ctx) {
   if (path === "oauth/redeem") {
     const userId = redeemHandoff(String(body.code ?? ""));
     if (!userId) return json({ error: "That sign-in link expired. Please try again." }, 401);
-    const row = db().prepare("SELECT id, role, name, onboarding_complete, staff_status FROM users WHERE id = ?").get(userId) as
-      | { id: string; role: string; name: string; onboarding_complete: number; staff_status: string }
+    const row = db().prepare("SELECT id, email, role, name, onboarding_complete, staff_status FROM users WHERE id = ?").get(userId) as
+      | { id: string; email: string; role: string; name: string; onboarding_complete: number; staff_status: string }
       | undefined;
     if (!row) return json({ error: "Account not found." }, 404);
+    if (managementBlocked(row)) return json({ error: MANAGEMENT_DENIED }, 403);
     if (row.role !== "member" && row.staff_status !== "active") return json({ error: "Your account is waiting for approval by a NutriGoal manager." }, 403);
     if (row.role === "member" && !row.onboarding_complete) {
       const next = createToken(row.id, "Web handoff", "handoff");

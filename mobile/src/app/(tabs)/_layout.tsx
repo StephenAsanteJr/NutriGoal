@@ -55,7 +55,7 @@ export default function TabsLayout() {
           headerShown: false,
           tabBarActiveTintColor: C.red,
           tabBarInactiveTintColor: C.muted,
-          tabBarLabelStyle: { fontSize: 11, fontWeight: "700" },
+          tabBarLabelStyle: { fontSize: 11, fontFamily: "Oswald_500Medium" },
           tabBarStyle: { backgroundColor: C.white, borderTopColor: C.line },
           tabBarBadgeStyle: { backgroundColor: C.red, color: C.white, fontSize: 10, fontWeight: "800" },
           sceneStyle: { backgroundColor: C.mist },

@@ -1,6 +1,7 @@
 // Home-screen building blocks: the highlight card, "Jump in" list rows and count badges.
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
+import { Text } from "@/components/AppText";
 import { C } from "@/lib/theme";
 
 export type IconName = React.ComponentProps<typeof Ionicons>["name"];

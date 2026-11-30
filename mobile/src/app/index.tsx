@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { Image, Platform, Pressable, Text, View } from "react-native";
+import { Image, Platform, Pressable, View } from "react-native";
+import { Text } from "@/components/AppText";
 import * as WebBrowser from "expo-web-browser";
-import { Redirect } from "expo-router";
+import { Link, Redirect } from "expo-router";
 import { api, apiBase } from "@/lib/api";
 import { useSession } from "@/lib/session";
 import { C } from "@/lib/theme";
@@ -117,11 +118,12 @@ function SignIn() {
         <Row icon="people" tone="green" title="Member through my organization" subtitle="My employer, health plan or school offers NutriGoal" onPress={() => openSignup("member", "&path=org")} />
         <Row icon="medkit" tone="green" title="Clinician" subtitle="MD, DO, dietitian or nutritionist" onPress={() => openSignup("clinician")} />
         <Row icon="business" tone="green" title="Organization" subtitle="Champion your people's health, starting with nutrition" onPress={() => openSignup("org")} />
-        <Row icon="clipboard" tone="red" title="NutriGoal management" subtitle="Run NutriGoal itself" onPress={() => openSignup("manager")} />
+        <Row icon="clipboard" tone="red" title="NutriGoal management" subtitle="Approved NutriGoal team emails only" onPress={() => openSignup("manager")} />
       </RowGroup>
       <View style={{ marginTop: 12, gap: 6 }}>
-        <Body muted>Sign-up opens on the website. Clinician and NutriGoal management accounts are approved before they open; organizations see only group totals.</Body>
+        <Body muted>Sign-up opens on the website. Clinician accounts are license-checked before they open; organizations see only group totals.</Body>
         <Body muted>Real words from real people. Plans are written and signed by physicians, dietitians and nutritionists, never by AI.</Body>
+        <Link href="/legal-docs" style={{ color: C.slate, textDecorationLine: "underline", fontSize: 13, marginTop: 4 }}>Terms and policies</Link>
       </View>
     </Screen>
   );

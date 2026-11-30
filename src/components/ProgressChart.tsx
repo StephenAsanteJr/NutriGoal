@@ -106,13 +106,13 @@ export function ProgressChart({
           {g.yTicks.map((v) => (
             <g key={v}>
               <line x1={M.left} x2={W - M.right} y1={g.y(v)} y2={g.y(v)} stroke="#e6ece8" strokeWidth="1" />
-              <text x={M.left - 8} y={g.y(v) + 4} textAnchor="end" fontSize="11" fill="#77847b" fontFamily="Arial">
+              <text x={M.left - 8} y={g.y(v) + 4} textAnchor="end" fontSize="11" fill="#77847b">
                 {v}
               </text>
             </g>
           ))}
           {g.months.map((m) => (
-            <text key={m.ms} x={g.x(m.ms)} y={H - 10} textAnchor="middle" fontSize="11" fill="#77847b" fontFamily="Arial">
+            <text key={m.ms} x={g.x(m.ms)} y={H - 10} textAnchor="middle" fontSize="11" fill="#77847b">
               {m.label}
             </text>
           ))}
@@ -120,13 +120,13 @@ export function ProgressChart({
 
           {/* goal reference */}
           <line x1={M.left} x2={W - M.right} y1={g.y(g.goalV)} y2={g.y(g.goalV)} stroke="#77847b" strokeDasharray="2 3" />
-          <text x={W - M.right + 6} y={g.y(g.goalV) + 4} fontSize="11" fill="#4b5a51" fontFamily="Arial" fontWeight="700">
+          <text x={W - M.right + 6} y={g.y(g.goalV) + 4} fontSize="11" fill="#4b5a51" fontWeight="700">
             Goal {g.goalV.toFixed(0)} {unit}
           </text>
 
           {/* safe path */}
           <line x1={g.x(g.t0)} y1={g.y(g.startV)} x2={g.x(g.tEnd)} y2={g.y(g.goalV)} stroke={PATH} strokeWidth="2" strokeDasharray="6 4" />
-          <text x={g.x(g.tEnd) - 4} y={g.y(g.goalV) + 16} textAnchor="end" fontSize="11" fill="#4b5a51" fontFamily="Arial">
+          <text x={g.x(g.tEnd) - 4} y={g.y(g.goalV) + 16} textAnchor="end" fontSize="11" fill="#4b5a51">
             Safe path · week {weeks}
           </text>
 
@@ -135,7 +135,7 @@ export function ProgressChart({
           {points.map((p, i) => (
             <circle key={i} cx={g.x(g.t[i])} cy={g.y(conv(p.kg))} r="4" fill={ACTUAL} stroke="#ffffff" strokeWidth="2" />
           ))}
-          <text x={lastX + 8} y={lastY - 8} fontSize="11" fill="#0c2b15" fontFamily="Arial" fontWeight="700">
+          <text x={lastX + 8} y={lastY - 8} fontSize="11" fill="#0c2b15" fontWeight="700">
             {conv(points[last].kg).toFixed(1)} {unit}
           </text>
 

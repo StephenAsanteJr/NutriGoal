@@ -369,3 +369,22 @@ export const REQUIRED: Record<"member" | "clinician" | "manager" | "org_manager"
 };
 
 export const docUrl = (id: DocId) => `/legal/${id}`;
+
+/** Contract layout: "1. Agreement" → { num: "1", title: "AGREEMENT" }; unnumbered headings are numbered in order. */
+export function contractSections(doc: LegalDoc) {
+  return doc.sections.map((s, i) => {
+    const m = s.h.match(/^(\d+)\.\s*(.*)$/);
+    let letter = 0;
+    return {
+      num: m ? m[1] : String(i + 1),
+      title: (m ? m[2] : s.h).toUpperCase(),
+      paras: s.p.map((p) => (p.startsWith("• ") ? { kind: "item" as const, label: `(${String.fromCharCode(97 + letter++)})`, text: p.slice(2) } : { kind: "para" as const, label: "", text: p })),
+    };
+  });
+}
+
+/** Opening paragraph in the style of a contract preamble. */
+export function contractPreamble(doc: LegalDoc) {
+  const party = doc.id === "organization" ? "the organization on whose behalf it is accepted" : doc.id === "clinician" ? "the licensed clinician accepting it" : doc.id === "privacy" || doc.id === "cookies" ? "users of the NutriGoal website and mobile application" : "the person accepting it";
+  return `This ${doc.title} (this "${doc.id === "privacy" || doc.id === "cookies" ? "Policy" : doc.id === "consent" ? "Consent" : "Agreement"}") is made by ${LEGAL.name} ("NutriGoal") and ${party}, and is effective as of ${LEGAL.effective}. ${doc.summary}`;
+}

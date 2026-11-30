@@ -8,6 +8,7 @@ import crypto from "node:crypto";
 import { cache } from "react";
 import { db, DATA_DIR } from "./db";
 import { pendingDocs } from "./legal-accept";
+import { managementBlocked } from "./management-access";
 
 /**
  * member       — consumers who send goal tickets
@@ -91,7 +92,9 @@ export const getCurrentUser = cache(async (): Promise<User | null> => {
          FROM users WHERE id = ?`,
       )
       .get(payload.sub) as User | undefined;
-    return user ?? null;
+    // Management access is limited to approved addresses (lib/management-access.ts).
+    if (!user || managementBlocked(user)) return null;
+    return user;
   } catch {
     return null;
   }

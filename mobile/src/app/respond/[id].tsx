@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Switch, Text, View } from "react-native";
+import { Switch, View } from "react-native";
+import { Text } from "@/components/AppText";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useSession } from "@/lib/session";
 import { useData } from "@/lib/useData";

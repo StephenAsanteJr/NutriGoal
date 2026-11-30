@@ -24,4 +24,5 @@ export const C = {
   alert: "#cc0000",
   alertTint: "#fdecec",
 };
-export const serif = "Georgia";
+/** Display face (was a serif; the whole app now uses Oswald). */
+export const serif = "Oswald_500Medium";

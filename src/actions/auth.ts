@@ -14,6 +14,7 @@ import { INDUSTRIES, TIERS, suggestedTier } from "@/lib/enterprise";
 import { createOrganization, getOrgByCode } from "@/lib/org-wellness";
 import { parseDemographics, saveDemographics } from "@/lib/demographics";
 import { recordAcceptance, requiredFor } from "@/lib/legal-accept";
+import { MANAGEMENT_DENIED, isManagementEmail, managementBlocked } from "@/lib/management-access";
 
 export type FormState = { error?: string; fieldErrors?: Record<string, string> } | undefined;
 
@@ -67,6 +68,7 @@ export async function login(_: FormState, fd: FormData): Promise<FormState> {
   if (!row || !(await bcrypt.compare(password, row.password_hash))) {
     return { error: "That email and password don't match an account." };
   }
+  if (managementBlocked(row)) return { error: MANAGEMENT_DENIED };
   await createSession(row.id);
   const next = String(fd.get("next") ?? "");
   redirect(next.startsWith("/") && !next.startsWith("//") ? next : homeFor(row));
@@ -167,9 +169,10 @@ export async function signupManager(_: FormState, fd: FormData): Promise<FormSta
   const parsed = managerSchema.safeParse(Object.fromEntries(["name", "email", "password", "consent", "organization", "title"].map((k) => [k, fd.get(k) ?? undefined])));
   if (!parsed.success) return issues(parsed.error);
   const d = parsed.data;
+  // Only approved NutriGoal addresses (NUTRIGOAL_MANAGEMENT_EMAILS) can hold management accounts, so
+  // those accounts open right away; every other address is turned away.
+  if (!isManagementEmail(d.email)) return { fieldErrors: { email: `${MANAGEMENT_DENIED} Members, clinicians and organizations: choose your account type above.` } };
   if (db().prepare("SELECT 1 FROM users WHERE email = ?").get(d.email)) return { fieldErrors: { email: "An account with this email already exists. Sign in instead." } };
-  // Fresh install: while no approved NutriGoal management account exists, the first one to sign up
-  // becomes the owner (approved automatically). Everyone after that is approved by an existing one.
   const owner = !hasActiveManager();
   const id = newId();
   db()
@@ -177,11 +180,11 @@ export async function signupManager(_: FormState, fd: FormData): Promise<FormSta
       `INSERT INTO users (id, email, password_hash, name, role, credential, onboarding_complete, staff_status, organization, created_at)
        VALUES (?, ?, ?, ?, 'manager', ?, 1, ?, ?, ?)`,
     )
-    .run(id, d.email, await bcrypt.hash(d.password, 10), d.name, d.title, owner ? "active" : "pending", d.organization, nowIso());
+    .run(id, d.email, await bcrypt.hash(d.password, 10), d.name, d.title, "active", d.organization, nowIso());
   recordAcceptance(id, requiredFor("manager"), "signup");
-  if (!owner) notifyManagers("New NutriGoal management application", `${d.name} (${d.title}, ${d.organization}) is waiting for approval.`);
+  if (!owner) notifyManagers("New NutriGoal management account", `${d.name} (${d.title}) joined NutriGoal management.`);
   await createSession(id);
-  redirect(owner ? "/staff/ops" : "/pending");
+  redirect("/staff/ops");
 }
 
 /**

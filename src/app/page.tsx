@@ -12,6 +12,30 @@ const STEPS = [
   { n: "05", title: "Follow 5–6 clear steps", body: "A concise recommendation up top and 5–6 action steps, each with a timeframe, within 48 hours." },
 ];
 
+// "Benefits of NutriGoal": plain-language comparisons, two lines or less per point.
+const BENEFITS: { title: string; points: [string, string][] }[] = [
+  {
+    title: "NutriGoal vs. a traditional nutritionist",
+    points: [
+      ["Cost", `${money(PRICES.ticketOneTime)} for a plan, or ${money(PRICES.subscriptionMonthly)} a month. Private nutritionists often charge $75 to $150 or more per visit.`],
+      ["Human", "A licensed doctor or registered dietitian writes and signs every plan, just like a visit, minus the waiting room."],
+      ["Personalization", "Your plan is built around your body, your goal, the foods your culture loves and how you really live."],
+      ["Privacy", "Share what you choose, from home. Your information is never sold, and your employer never sees it."],
+      ["On-demand", "Send your goal any time, day or night, and get your written plan within 48 hours. No appointments."],
+    ],
+  },
+  {
+    title: "NutriGoal vs. general healthcare and checkups",
+    points: [
+      ["Cost", "One clear price up front. No copays, surprise bills or insurance paperwork."],
+      ["Human", "A clinician focuses on your one nutrition goal, instead of fitting food into a quick yearly checkup."],
+      ["Personalization", "Step-by-step changes and everyday foods you'll actually eat, not a one-line \"eat healthier\"."],
+      ["Privacy", "Your plan stays between you and your clinician, away from your workplace and away from ads."],
+      ["On-demand", "Ask when a question comes up, not once a year. Check in and track progress whenever you like."],
+    ],
+  },
+];
+
 export default async function Landing() {
   const user = await getCurrentUser();
   if (user) redirect(homeFor(user));
@@ -24,6 +48,7 @@ export default async function Landing() {
           <nav className="flex items-center gap-6 text-sm font-bold text-white">
             <a href="#why" className="hidden hover:text-bcg-fresh sm:inline">Why NutriGoal</a>
             <a href="#how" className="hidden hover:text-bcg-fresh sm:inline">How it works</a>
+            <a href="#benefits" className="hidden hover:text-bcg-fresh sm:inline">Benefits</a>
             <a href="#pricing" className="hidden hover:text-bcg-fresh sm:inline">Pricing</a>
             <a href="#join" className="hidden hover:text-bcg-fresh sm:inline">Join</a>
             <a href="#partners" className="hidden hover:text-bcg-fresh sm:inline">Partners</a>
@@ -115,7 +140,7 @@ export default async function Landing() {
       </section>
 
       {/* Join as */}
-      <section id="join" className="border-b border-bain/10 bg-bain-tint py-16">
+      <section id="join" className="border-b border-line bg-white py-16">
         <div className="mx-auto max-w-7xl px-6">
           <div className="eyebrow">Join NutriGoal</div>
           <h2 className="font-display mt-3 text-4xl">Sign up the way you&apos;ll use it</h2>
@@ -155,6 +180,32 @@ export default async function Landing() {
               </li>
             ))}
           </ol>
+        </div>
+      </section>
+
+      {/* Benefits */}
+      <section id="benefits" className="border-b border-line bg-mist py-20">
+        <div className="mx-auto max-w-7xl px-6">
+          <div className="eyebrow">Benefits of NutriGoal</div>
+          <h2 className="font-display mt-3 max-w-3xl text-4xl leading-tight">Expert nutrition help that fits your life and your budget</h2>
+          <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-2">
+            {BENEFITS.map((b) => (
+              <article key={b.title} className="card p-6 sm:p-8">
+                <h3 className="font-display text-2xl">{b.title}</h3>
+                <ul className="mt-5 space-y-4">
+                  {b.points.map(([label, text], i) => (
+                    <li key={label} className="flex gap-3">
+                      <span className={`mt-2 h-2 w-2 shrink-0 rounded-full ${i % 2 ? "bg-bain" : "bg-bcg"}`} aria-hidden />
+                      <p className="text-[15px] leading-snug text-slate">
+                        <strong className="font-semibold text-ink">{label}:</strong> {text}
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              </article>
+            ))}
+          </div>
+          <p className="mt-6 text-xs text-muted">NutriGoal adds to your regular care. Keep seeing your doctor for checkups, and call 911 in an emergency.</p>
         </div>
       </section>
 

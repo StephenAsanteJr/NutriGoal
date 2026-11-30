@@ -139,9 +139,7 @@ export default async function SignupPage(props: PageProps<"/signup">) {
         <>
           <p className="mt-6 text-sm text-slate">
             For people who run NutriGoal itself: ticket routing, clinician approvals, the 48-hour promise, finance and organizations.{" "}
-            {hasActiveManager()
-              ? "These accounts are approved by existing NutriGoal management before they open."
-              : "NutriGoal has no management account yet, so this first one opens right away as the owner."}
+            Management accounts are limited to approved NutriGoal team email addresses; other addresses can&apos;t sign up here.
           </p>
           <ManagerSignupForm owner={!hasActiveManager()} />
         </>

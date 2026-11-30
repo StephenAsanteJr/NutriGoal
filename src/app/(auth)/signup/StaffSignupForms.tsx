@@ -204,10 +204,10 @@ export function ManagerSignupForm({ owner = false }: { owner?: boolean }) {
       <Consent
         fe={fe}
         kind="manager"
-        text={owner ? "I'll access member information only to run NutriGoal's care operations." : "I'll access member information only to run NutriGoal's care operations, and I understand existing NutriGoal management must approve my account."}
+        text="I'll access member information only to run NutriGoal's care operations, and I'll keep it confidential."
       />
       <button className="btn-primary w-full !py-3" disabled={pending}>
-        {pending ? "Submitting…" : owner ? "Create the owner account" : "Apply to join NutriGoal management"}
+        {pending ? "Submitting…" : owner ? "Create the owner account" : "Create my management account"}
       </button>
     </form>
   );

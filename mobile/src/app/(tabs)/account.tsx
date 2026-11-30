@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Switch, Text, View } from "react-native";
+import { Switch, View } from "react-native";
+import { Text } from "@/components/AppText";
 import { disablePush, enablePush } from "@/lib/push";
 import { useRouter } from "expo-router";
 import { useSession } from "@/lib/session";
@@ -101,6 +102,7 @@ export default function Account() {
       <RowGroup>
         <Row icon="open-outline" tone="ink" title="Open the full website" subtitle="Already signed in" onPress={() => web(role === "member" ? "/dashboard" : role === "org_manager" ? "/org" : "/staff")} />
         {role === "member" && <Row icon="chatbubbles" tone="green" title="Ask NutriGoal" subtitle="Support for orders, tickets and reminders" onPress={() => router.push("/assistant")} />}
+        <Row icon="document-text-outline" tone="ink" title="Terms and policies" subtitle="Terms of Service, consent, privacy and cookies" onPress={() => router.push("/legal-docs")} />
         <Row icon="log-out-outline" tone="red" title="Sign out" onPress={signOut} />
       </RowGroup>
       <View style={{ marginTop: 16 }}>

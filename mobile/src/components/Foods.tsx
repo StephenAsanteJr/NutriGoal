@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { Text, TextInput } from "@/components/AppText";
 import { C, serif } from "@/lib/theme";
 import { FOOD_GROUP_LABELS, type ClinicianFoods, type CuisineRef, type FoodExample, type FoodGuideData } from "@/lib/home";
 import { useSession } from "@/lib/session";

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useRouter } from "expo-router";
-import { Text, View } from "react-native";
+import { View } from "react-native";
+import { Text } from "@/components/AppText";
 import { useHome } from "@/lib/home";
 import { C, serif } from "@/lib/theme";
 import { Chip } from "@/components/Bubble";

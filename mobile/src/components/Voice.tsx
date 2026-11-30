@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { Platform, Pressable, StyleSheet, Text, TextInput, View, type TextInputInstance, type TextInputProps } from "react-native";
+import { Platform, Pressable, StyleSheet, View, type TextInputInstance, type TextInputProps } from "react-native";
+import { Text, TextInput } from "@/components/AppText";
 import { C } from "@/lib/theme";
 import { inAppDictation, useDictation } from "@/lib/voice";
 import { usePlayer } from "@/lib/player";

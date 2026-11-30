@@ -65,7 +65,7 @@ npm run dev
 Open http://localhost:3000. The SQLite database and uploads are created in `data/`; schema migrations apply automatically. A new database starts **empty** (no sample people or businesses). To load the fictional demo data for local development, start with `NUTRIGOAL_SEED_DEMO=1 npm run dev` on a fresh database (`npm run db:reset`).
 
 ### First-time setup (owner account)
-On a fresh install, the first person to sign up as **NutriGoal management** (/signup → NutriGoal team) is approved automatically and becomes the owner. Do this right after deploying. After that, clinicians and other management accounts apply through **/signup** and are approved on **Clinicians**. Organizations sign up at **/signup → Organization** (or from /enterprise); their portal opens right away as a pilot because it only ever shows group totals. Paid tickets that arrive before any clinician is approved wait as "Matching a clinician" and are routed automatically when the first clinician is approved.
+**NutriGoal management access is limited to approved email addresses.** Set `NUTRIGOAL_MANAGEMENT_EMAILS` on the server (comma-separated, case-insensitive). Only those addresses can sign up as NutriGoal management (/signup → NutriGoal team), and their accounts open right away; any other address is refused, and an existing management account whose address isn't on the list can't sign in on the web or in the app. With the setting empty, nobody has management access. The addresses live only in the server setting, never in this public repository. Clinicians apply through **/signup** and are approved on **Clinicians**. Organizations sign up at **/signup → Organization** (or from /enterprise); their portal opens right away as a pilot because it only ever shows group totals. Paid tickets that arrive before any clinician is approved wait as "Matching a clinician" and are routed automatically when the first clinician is approved.
 
 ### Run the mobile app
 With the web app running (`npm run dev`):
@@ -105,7 +105,7 @@ When a clinician applies, NutriGoal pulls their record from the federal **NPPES 
 Members, clinicians and managers turn push on in the app's **Account** tab. Every in-app alert is also pushed through Expo's push service, showing only the alert title and "Open NutriGoal for details" (no health details on a lock screen). Works in Expo Go on iPhone and in installed builds; Expo Go on Android doesn't support remote push. Optional: `EXPO_ACCESS_TOKEN` if you enable push security in your Expo account.
 
 ### Brand colors
-Two brand colors on white: **BCG green** for action and progress (primary buttons, focus, selection, success) and **Bain red** for attention and navigation (section labels, links, the active tab, counts, deadlines). Ink and dark surfaces are BCG's midnight green. `node scripts/brand-balance.mjs` reports the green/red split and fails if any McKinsey blue or cyan comes back.
+Typeface: **Oswald** everywhere on the website and in the app (the app loads it with `@expo-google-fonts/oswald`; screens import `Text`/`TextInput` from `mobile/src/components/AppText.tsx`, which picks the Oswald weight from `fontWeight`). Legal documents are the exception: they're laid out like printed contracts in a black Times serif on white, with numbered sections, lettered clauses and a signature block, on the website (`/legal`) and in the app (Account → Terms and policies). Two brand colors on white: **BCG green** for action and progress (primary buttons, focus, selection, success) and **Bain red** for attention and navigation (section labels, links, the active tab, counts, deadlines). Ink and dark surfaces are BCG's midnight green. `node scripts/brand-balance.mjs` reports the green/red split and fails if any McKinsey blue or cyan comes back.
 
 Stripe test card: `4242 4242 4242 4242`, any future expiry, any CVC.
 
@@ -125,7 +125,7 @@ NutriGoal needs a running Node server and a disk for its SQLite database, so it 
 3. Add the variable `NUTRIGOAL_DATA_DIR=/data` so the database, uploaded reports and session secret survive redeploys. Optional: `APP_URL` (your public URL, for Stripe redirects), Stripe test-mode keys, and `ANTHROPIC_API_KEY` (leave it unset on a public demo unless you accept the usage cost; without it the assistant and voice mode use keyword rules).
 4. **Settings → Networking → Generate Domain** to get the shareable link.
 
-Right after the first deploy, sign up as NutriGoal management (/signup → NutriGoal team) to become the owner. For a separate demo copy with sample data, deploy another service with `NUTRIGOAL_SEED_DEMO=1` and `NUTRIGOAL_DEMO_BANNER=on`. Before storing real member health information, see the compliance step below.
+Set `NUTRIGOAL_MANAGEMENT_EMAILS` to the approved NutriGoal management addresses, then sign up with one of them (/signup → NutriGoal team). For a separate demo copy with sample data, deploy another service with `NUTRIGOAL_SEED_DEMO=1` and `NUTRIGOAL_DEMO_BANNER=on`. Before storing real member health information, see the compliance step below.
 
 ## Tech stack
 - **Next.js 16** (App Router, Server Actions, Turbopack) · **React 19** · **TypeScript** · **Tailwind CSS 4**

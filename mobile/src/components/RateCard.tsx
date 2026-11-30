@@ -1,6 +1,7 @@
 import { useState } from "react";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { Pressable, Text, TextInput, View } from "react-native";
+import { Pressable, View } from "react-native";
+import { Text, TextInput } from "@/components/AppText";
 import { C } from "@/lib/theme";
 import { Button } from "@/components/UI";
 

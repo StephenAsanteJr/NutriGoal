@@ -1,6 +1,7 @@
 import { useCallback } from "react";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { Pressable, Share, Text, View } from "react-native";
+import { Pressable, Share, View } from "react-native";
+import { Text } from "@/components/AppText";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useSession } from "@/lib/session";
 import { openWeb } from "@/lib/web";

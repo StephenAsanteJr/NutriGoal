@@ -1,13 +1,13 @@
 import { useState } from "react";
-import { Platform, Pressable, Switch, Text, View } from "react-native";
-import * as WebBrowser from "expo-web-browser";
+import { Pressable, ScrollView, Switch, View } from "react-native";
+import { Text } from "@/components/AppText";
 import { useRouter } from "expo-router";
 import { useSession } from "@/lib/session";
 import { markLegalAccepted } from "@/lib/legal-state";
 import { useData } from "@/lib/useData";
 import type { LegalDoc } from "@/lib/home";
-import { C, serif } from "@/lib/theme";
-import { Body, Button, Card, ErrorText, Eyebrow, Loading, Screen } from "@/components/UI";
+import { Loading } from "@/components/UI";
+import { ContractButton, Paper, contract } from "@/components/Contract";
 
 const LABEL: Record<string, string> = {
   terms: "I agree to the Terms of Service, including binding individual arbitration and the class-action waiver.",
@@ -18,7 +18,7 @@ const LABEL: Record<string, string> = {
   privacy: "I have read the Privacy Policy and Cookie Policy.",
 };
 
-/** Blocking screen: accept the current version of every document this account type requires. */
+/** Blocking screen: accept the current version of every document this account type requires. Contract style. */
 export default function Legal() {
   const { call, signOut, token } = useSession();
   const router = useRouter();
@@ -29,7 +29,6 @@ export default function Legal() {
   if (!data) return <Loading />;
   const docs = data.legalPending ?? [];
   const all = docs.every((d) => checked[d.id]);
-  const open = (url: string) => (Platform.OS === "web" ? globalThis.open?.(url, "_blank") : WebBrowser.openBrowserAsync(url));
   const accept = async () => {
     setBusy(true);
     setError(null);
@@ -44,27 +43,28 @@ export default function Legal() {
     }
   };
   return (
-    <Screen>
-      <Eyebrow>Before you continue</Eyebrow>
-      <Text style={{ fontFamily: serif, fontSize: 28, color: C.ink, marginBottom: 6 }}>Please review our terms</Text>
-      <Body muted>Read each document, then switch it on to agree.</Body>
-      {docs.map((d) => (
-        <Card key={d.id}>
-          <View style={{ flexDirection: "row", alignItems: "flex-start", gap: 12 }}>
+    <ScrollView style={contract.surround} contentContainerStyle={{ padding: 10, paddingBottom: 40 }}>
+      <Paper>
+        <Text style={contract.title}>ACCEPTANCE OF TERMS</Text>
+        <View style={contract.rule} />
+        <Text style={contract.body}>Before you continue, please read each document below and indicate your agreement. Your acceptance is recorded with the document version and date.</Text>
+        {docs.map((d, i) => (
+          <View key={d.id} style={{ flexDirection: "row", alignItems: "flex-start", gap: 12, borderWidth: 1, borderColor: "#9a9a9a", padding: 12, marginTop: 12 }}>
             <View style={{ flex: 1 }}>
-              <Text style={{ color: C.ink, fontWeight: "800" }}>{d.title}</Text>
-              <Text style={{ color: C.slate, fontSize: 13, marginTop: 4 }}>{LABEL[d.id] ?? `I agree to the ${d.title}.`}</Text>
-              <Pressable onPress={() => open(d.url)} accessibilityRole="link" style={{ marginTop: 8 }}>
-                <Text style={{ color: C.red, fontWeight: "800" }}>Read the {d.title} ›</Text>
+              <Text style={[contract.body, { textAlign: "left" }]}>{i + 1}. {LABEL[d.id] ?? `I agree to the ${d.title}.`}</Text>
+              <Pressable onPress={() => router.push(`/legal-doc/${d.id}`)} accessibilityRole="link" style={{ marginTop: 6 }}>
+                <Text style={contract.link}>Read the {d.title}</Text>
               </Pressable>
             </View>
-            <Switch value={!!checked[d.id]} onValueChange={(v) => setChecked((c) => ({ ...c, [d.id]: v }))} trackColor={{ true: C.greenDeep, false: C.line }} accessibilityLabel={`Agree to the ${d.title}`} />
+            <Switch value={!!checked[d.id]} onValueChange={(v) => setChecked((c) => ({ ...c, [d.id]: v }))} trackColor={{ true: "#000000", false: "#cfcfcf" }} accessibilityLabel={`Agree to the ${d.title}`} />
           </View>
-        </Card>
-      ))}
-      <ErrorText>{error}</ErrorText>
-      <Button label="Agree and continue" onPress={accept} busy={busy} disabled={!all} />
-      <Button label="Sign out instead" kind="ghost" onPress={signOut} />
-    </Screen>
+        ))}
+        {error && <Text style={[contract.body, { marginTop: 10, fontWeight: "700" }]}>{error}</Text>}
+        <View style={{ marginTop: 14 }}>
+          <ContractButton label={busy ? "Saving…" : "I agree and continue"} onPress={accept} disabled={!all || busy} />
+          <ContractButton label="Sign out instead" onPress={signOut} outline />
+        </View>
+      </Paper>
+    </ScrollView>
   );
 }

@@ -25,7 +25,7 @@ export function DailyChart({ points, target, unit, label, color = "#197a56" }: {
         {ticks.map((t) => (
           <g key={t}>
             <line x1={M.left} x2={W - M.right} y1={y(t)} y2={y(t)} stroke="#e6ece8" />
-            <text x={M.left - 6} y={y(t) + 4} textAnchor="end" fontSize="10" fill="#77847b" fontFamily="Arial">{fmt(t)}</text>
+            <text x={M.left - 6} y={y(t) + 4} textAnchor="end" fontSize="10" fill="#77847b">{fmt(t)}</text>
           </g>
         ))}
         {points.map((p, i) => {
@@ -45,11 +45,11 @@ export function DailyChart({ points, target, unit, label, color = "#197a56" }: {
         {target != null && (
           <>
             <line x1={M.left} x2={W - M.right} y1={y(target)} y2={y(target)} stroke="#0c2b15" strokeDasharray="4 3" strokeWidth="1.2" />
-            <text x={W - M.right + 6} y={y(target) + 4} fontSize="10" fill="#0c2b15" fontFamily="Arial" fontWeight="700">Target {fmt(target)}</text>
+            <text x={W - M.right + 6} y={y(target) + 4} fontSize="10" fill="#0c2b15" fontWeight="700">Target {fmt(target)}</text>
           </>
         )}
         {[0, Math.floor(points.length / 2), points.length - 1].map((i) => (
-          <text key={i} x={M.left + i * step + step / 2} y={H - 8} textAnchor="middle" fontSize="10" fill="#77847b" fontFamily="Arial">
+          <text key={i} x={M.left + i * step + step / 2} y={H - 8} textAnchor="middle" fontSize="10" fill="#77847b">
             {new Date(points[i].day + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" })}
           </text>
         ))}
