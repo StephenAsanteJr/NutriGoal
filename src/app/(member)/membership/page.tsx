@@ -16,6 +16,8 @@ import { WeighInForm } from "./WeighInForm";
 import { SettingsPanel } from "./SettingsPanel";
 import { memberOrg } from "@/lib/org-wellness";
 import { demographicsSummary, getDemographics } from "@/lib/demographics";
+import { getRestrictions, restrictionsSummary } from "@/lib/restrictions";
+import { RestrictionsCard } from "@/components/RestrictionsCard";
 import { leaveOrganization } from "@/actions/org";
 import { JoinOrgForm } from "@/app/join/[code]/JoinForm";
 import { CookieSettings } from "@/components/CookieConsent";
@@ -122,6 +124,9 @@ function AboutSection({ userId }: { userId: string }) {
       ) : (
         <p className="mt-2 text-sm text-slate">Where you live, your work, household and the cuisines you eat. Your food guide uses your cuisines.</p>
       )}
+      <div className="mt-5">
+        <RestrictionsCard r={restrictionsSummary(getRestrictions(userId))} audience="member" editHref="/onboarding/about#restrictions" compact />
+      </div>
     </section>
   );
 }

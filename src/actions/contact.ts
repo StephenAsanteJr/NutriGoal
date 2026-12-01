@@ -20,7 +20,9 @@ export async function submitContact(_: ContactState, fd: FormData): Promise<Cont
     name: String(fd.get("name") ?? ""),
     email: String(fd.get("email") ?? ""),
     organization: String(fd.get("organization") ?? ""),
+    subject: String(fd.get("subject") ?? ""),
     details: String(fd.get("details") ?? ""),
+    requireSubject: fd.get("form") === "contact",
     userId: user?.id ?? null,
     source: sourceHash(ip),
   });

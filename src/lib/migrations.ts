@@ -505,6 +505,18 @@ const migrations: Migration[] = [
     );
     CREATE INDEX IF NOT EXISTS idx_push_tokens_user ON push_tokens(user_id);`);
   },
+  // v16: a subject line on contact messages, and members' dietary restrictions (chosen by the member or
+  // read from an Epic record or an uploaded report), shared with the clinician on every ticket.
+  (conn) => {
+    const cols = (conn.prepare("PRAGMA table_info(contact_requests)").all() as { name: string }[]).map((c) => c.name);
+    if (!cols.includes("subject")) conn.exec("ALTER TABLE contact_requests ADD COLUMN subject TEXT");
+    conn.exec(`CREATE TABLE IF NOT EXISTS dietary_restrictions (
+      user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+      items_json TEXT NOT NULL DEFAULT '[]',
+      notes TEXT,
+      updated_at TEXT NOT NULL
+    )`);
+  },
 ];
 
 /** Migrations (0-based) that rebuild a table and so must run with foreign keys off. */

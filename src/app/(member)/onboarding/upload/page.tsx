@@ -3,6 +3,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { requireMember } from "@/lib/auth";
 import { getDemographics } from "@/lib/demographics";
+import { aiAvailable } from "@/lib/ai";
 import { UploadForm } from "./UploadForm";
 
 export const metadata: Metadata = { title: "Upload your checkup report" };
@@ -27,7 +28,7 @@ export default async function UploadPage() {
           </Link>
         )}
       </div>
-      <UploadForm />
+      <UploadForm aiRead={aiAvailable()} />
     </div>
   );
 }

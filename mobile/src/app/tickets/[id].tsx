@@ -13,12 +13,63 @@ import { RateCard } from "@/components/RateCard";
 import type { ClinicianFoods } from "@/lib/home";
 import { planScript } from "@/lib/voice";
 
+type RestrictionEntry = { id: string; label: string; source: string; imported: boolean; group: string };
+type RestrictionsView = { forced: RestrictionEntry[]; voluntary: RestrictionEntry[]; none: boolean; notes: string | null; empty: boolean };
+
 type D = {
   ticket: { id: number; number: string; goal: string; goalType: string; status: string; statusLabel: string; member: string; clinician: string | null; dueAt: string | null; typicalDiet: string; setbacks: string; target: string; routing: string | null; nudges: number };
   about?: { label: string; value: string }[] | null;
   response: { recommendation: string; steps: { title: string; detail: string; timeframe: string }[]; clinician: string; aiAssist: string; foods?: ClinicianFoods | null; rating?: number | null; ratingComment?: string | null; at: string } | null;
   canRespond: boolean;
+  restrictions?: RestrictionsView;
 };
+
+function Chip({ label, forced, note }: { label: string; forced: boolean; note?: string }) {
+  return (
+    <View style={{ borderRadius: 999, borderWidth: 1, borderColor: forced ? "rgba(204,0,0,0.4)" : "rgba(25,122,86,0.3)", backgroundColor: forced ? C.redTint : C.greenTint, paddingHorizontal: 10, paddingVertical: 5 }}>
+      <Text style={{ color: forced ? C.red : C.greenDeep, fontWeight: "700", fontSize: 12 }}>
+        {label}
+        {note ? <Text style={{ color: C.slate, fontWeight: "400" }}> · {note}</Text> : null}
+      </Text>
+    </View>
+  );
+}
+
+/** Allergies, medical diets and food choices: red = must avoid, green = by choice. */
+function RestrictionsCard({ r, member, onEdit }: { r: RestrictionsView; member: boolean; onEdit?: () => void }) {
+  return (
+    <Card>
+      <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 6 }}>
+        <Eyebrow>Dietary restrictions</Eyebrow>
+        {onEdit && <Text onPress={onEdit} style={{ color: C.greenDeep, fontWeight: "800", fontSize: 13 }}>Edit</Text>}
+      </View>
+      {r.empty ? (
+        <Body muted>{member ? "None listed yet. Add allergies, medical diets and food choices so your clinician can plan around them." : "None listed. Confirm allergies before recommending specific foods."}</Body>
+      ) : (
+        <>
+          {r.none && !r.forced.some((f) => f.group === "Food allergies") && <Text style={{ color: C.ink, fontWeight: "800", marginBottom: 6 }}>No known food allergies</Text>}
+          {r.forced.length > 0 && (
+            <>
+              <Text style={{ color: C.red, fontWeight: "800", fontSize: 11, letterSpacing: 1, marginBottom: 6 }}>MUST AVOID OR MANAGE</Text>
+              <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6, marginBottom: 8 }}>
+                {r.forced.map((f) => <Chip key={f.id} label={f.label} forced note={f.imported ? f.source.replace(/^From (an |a )?/, "") : undefined} />)}
+              </View>
+            </>
+          )}
+          {r.voluntary.length > 0 && (
+            <>
+              <Text style={{ color: C.greenDeep, fontWeight: "800", fontSize: 11, letterSpacing: 1, marginBottom: 6 }}>BY CHOICE</Text>
+              <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6, marginBottom: 8 }}>
+                {r.voluntary.map((f) => <Chip key={f.id} label={f.label} forced={false} />)}
+              </View>
+            </>
+          )}
+          {r.notes ? <Body>Notes: {r.notes}</Body> : null}
+        </>
+      )}
+    </Card>
+  );
+}
 
 export default function TicketDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -111,6 +162,7 @@ export default function TicketDetail() {
         <Body>{t.target}</Body>
         {t.routing && <Text style={{ color: C.muted, fontSize: 12, marginTop: 8 }}>Routing: {t.routing}</Text>}
       </Card>
+      {data.restrictions && <RestrictionsCard r={data.restrictions} member={role === "member"} onEdit={role === "member" ? () => router.push("/restrictions") : undefined} />}
       {role !== "member" && data.about && data.about.length > 0 && (
         <Card>
           <Eyebrow>About the member</Eyebrow>

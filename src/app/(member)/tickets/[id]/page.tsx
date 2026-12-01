@@ -9,6 +9,8 @@ import { ResponseTicket } from "@/components/ResponseTicket";
 import { ListenButton } from "@/components/Voice";
 import { RateResponse } from "@/components/RateResponse";
 import { Alert, StatusPill, shortDate, timeAgo } from "@/components/ui";
+import { RestrictionsCard } from "@/components/RestrictionsCard";
+import { getRestrictions, restrictionsSummary } from "@/lib/restrictions";
 
 export const metadata: Metadata = { title: "Ticket" };
 
@@ -148,6 +150,8 @@ export default async function TicketPage(props: PageProps<"/tickets/[id]">) {
           ))}
         </dl>
       </section>
+
+      <RestrictionsCard r={restrictionsSummary(getRestrictions(user.id))} audience="member" editHref={`/onboarding/about?next=/tickets/${ticket.id}#restrictions`} />
 
       {response && (
         <section className="card flex flex-wrap items-center justify-between gap-4 bg-ink p-6 text-white">

@@ -6,6 +6,7 @@ import { db } from "@/lib/db";
 import { TRACKING_APPS } from "@/lib/domain";
 import { parseNutritionCsv, recordSource, saveNutritionDays } from "@/lib/integrations/nutrition";
 import { parseCcda, parseFhir, saveLabs } from "@/lib/integrations/fhir";
+import { mergeImportedRestrictions, restrictionsFromCcda, restrictionsFromFhir } from "@/lib/restrictions";
 import { createToken, revokeToken } from "@/lib/integrations/tokens";
 import { createShareLink } from "@/lib/integrations/trends";
 import { nowIso } from "@/lib/db";
@@ -39,24 +40,32 @@ export async function importHealthRecord(_: ImportState, fd: FormData): Promise<
   if (file.size > MAX) return { error: "That file is over 8 MB." };
   const text = await file.text();
   let items;
+  let restrictions;
   let kind: string;
   if (text.trim().startsWith("{") || text.trim().startsWith("[")) {
     try {
-      items = parseFhir(JSON.parse(text));
+      const parsed = JSON.parse(text);
+      items = parseFhir(parsed);
+      restrictions = restrictionsFromFhir(parsed, "record");
     } catch {
       return { error: "That JSON file couldn't be read." };
     }
     kind = "fhir_file";
   } else if (/<ClinicalDocument|<observation/i.test(text)) {
     items = parseCcda(text);
+    restrictions = restrictionsFromCcda(text, "record");
     kind = "ccda_file";
   } else return { error: "Upload a FHIR JSON or C-CDA XML export. For PDFs, use the checkup report upload." };
-  if (!items.length) return { error: "We didn't find labs or vitals we recognise (A1C, lipids, glucose, vitamin D, BP, weight) in that file." };
-  const r = saveLabs(user.id, items, kind);
-  recordSource(user.id, { kind, label: kind === "fhir_file" ? "FHIR health record export" : "C-CDA health summary", details: file.name.slice(0, 120), records: r.added });
+  if (!items.length && !restrictions.length) return { error: "We didn't find labs, vitals, allergies, conditions or medicines we recognise in that file." };
+  const r = items.length ? saveLabs(user.id, items, kind) : { total: 0, added: 0 };
+  const rAdded = mergeImportedRestrictions(user.id, restrictions, "record");
+  recordSource(user.id, { kind, label: kind === "fhir_file" ? "FHIR health record export" : "C-CDA health summary", details: file.name.slice(0, 120), records: r.added + rAdded });
   revalidatePath("/data");
   revalidatePath("/dashboard");
-  return { ok: `Read ${r.total} results; ${r.added} new. Your build now uses the latest values.` };
+  revalidatePath("/membership");
+  const parts = [r.total ? `Read ${r.total} results; ${r.added} new. Your build now uses the latest values.` : ""];
+  if (restrictions.length) parts.push(`Found ${restrictions.length} dietary restriction${restrictions.length === 1 ? "" : "s"} (${rAdded} new), now on your profile for your clinician. Review them under About you.`);
+  return { ok: parts.filter(Boolean).join(" ") };
 }
 
 /** Save a link the member was given by a provider or app (e.g. a MyChart "Share Everywhere" code). */

@@ -72,6 +72,9 @@ export default function NewTicket() {
     <Screen>
       <Title>Describe your goal</Title>
       <Body muted>One goal per ticket. A physician or dietitian writes back within 48 hours. Tap any 🎙 to speak instead of typing.</Body>
+      <Text onPress={() => router.push("/restrictions")} style={{ color: C.greenDeep, fontWeight: "800", marginTop: 6 }} accessibilityRole="link">
+        Allergies or diet restrictions? Your clinician sees them with this ticket. Review them ›
+      </Text>
       <VoicePanel
         title="Speak it all at once"
         hint="Say your goal, what you usually eat, what gets in the way and the target you want. We'll sort it into the form for you to check."

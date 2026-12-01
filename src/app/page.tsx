@@ -5,6 +5,7 @@ import { getCurrentUser, homeFor } from "@/lib/auth";
 import { PRICES, money } from "@/lib/domain";
 import { Icon, IconBadge, type IconName } from "@/components/art/Icons";
 import { HeroArt } from "@/components/art/HeroArt";
+import { GoalGuide, GuideLauncherButton } from "@/components/GoalGuide";
 
 const STEPS = [
   { n: "01", icon: "person" as IconName, title: "Build your profile", body: "Enter your health data or upload your latest checkup report. We turn it into a physical build and biometric card." },
@@ -57,6 +58,7 @@ export default async function Landing() {
             <a href="#join" className="hidden hover:text-bcg-fresh sm:inline">Join</a>
             <a href="#partners" className="hidden hover:text-bcg-fresh sm:inline">Partners</a>
             <Link href="/enterprise" className="hidden hover:text-bcg-fresh sm:inline">For organizations</Link>
+            <Link href="/contact" className="hidden hover:text-bcg-fresh sm:inline">Contact</Link>
             <Link href="/login" className="hover:text-bcg-fresh">Sign in</Link>
             <Link href="/signup" className="btn-primary !py-2">Get started</Link>
           </nav>
@@ -226,6 +228,24 @@ export default async function Landing() {
         </div>
       </section>
 
+      {/* NutriGoal Guide */}
+      <section className="border-b border-line bg-white py-16">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-6 px-6" data-reveal>
+          <div className="flex max-w-2xl items-start gap-4">
+            <IconBadge name="chat" size="lg" />
+            <div>
+              <div className="eyebrow">Not sure where to start?</div>
+              <h2 className="font-display mt-2 text-3xl leading-tight">Ask the NutriGoal Guide about your goal</h2>
+              <p className="mt-2 text-sm text-slate">
+                Pick a nutrition or fitness goal and ask up to three questions. Our AI guide gives general pointers, then a licensed clinician
+                can write a plan that&apos;s actually built for you.
+              </p>
+            </div>
+          </div>
+          <GuideLauncherButton className="btn-primary !px-7 !py-3" />
+        </div>
+      </section>
+
       {/* Two ways in */}
       <section className="bg-mist py-20">
         <div className="mx-auto grid grid-cols-1 max-w-7xl gap-10 px-6 lg:grid-cols-[1fr_1.4fr]">
@@ -312,9 +332,18 @@ export default async function Landing() {
         </div>
       </section>
 
+      <GoalGuide ticketPrice={money(PRICES.ticketOneTime)} monthlyPrice={money(PRICES.subscriptionMonthly)} />
+
       <footer className="border-t border-line py-10">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-6 text-xs text-muted">
-          <LogoLockup width={150} />
+          <div className="flex flex-col gap-3">
+            <LogoLockup width={150} />
+            <nav className="flex flex-wrap gap-4 text-xs">
+              <Link href="/contact" className="underline">Contact us</Link>
+              <Link href="/legal" className="underline">Terms and policies</Link>
+              <Link href="/enterprise" className="underline">For organizations</Link>
+            </nav>
+          </div>
           <p className="max-w-xl">
             NutriGoal provides general nutrition guidance from licensed clinicians. It is not emergency care and does not replace your own
             doctor. Demo build: payments are simulated.

@@ -14,6 +14,8 @@ import { NotesCard } from "@/components/NotesCard";
 import { StaffDataPanel } from "@/components/StaffDataPanel";
 import { ResponseComposer } from "./ResponseComposer";
 import { demographicsSummary, getDemographics } from "@/lib/demographics";
+import { getRestrictions, restrictionsSummary } from "@/lib/restrictions";
+import { RestrictionsCard } from "@/components/RestrictionsCard";
 
 export const metadata: Metadata = { title: "Review ticket" };
 
@@ -32,6 +34,10 @@ export default async function StaffTicket(props: PageProps<"/staff/tickets/[id]"
   const notes = listStaffNotes(t.user_id);
   const about = getDemographics(t.user_id);
   const aboutRows = demographicsSummary(about);
+  const restrictions = restrictionsSummary(getRestrictions(t.user_id));
+  const restrictionsText = restrictions.empty
+    ? ""
+    : ` Dietary restrictions. Must avoid: ${restrictions.forced.map((f) => f.label).join(", ") || "none listed"}. By choice: ${restrictions.voluntary.map((f) => f.label).join(", ") || "none"}.`;
   const response = getResponse(t.id);
   const clinicians = manager ? listClinicians() : [];
   const canWrite = mine && t.status !== "responded";
@@ -75,10 +81,11 @@ export default async function StaffTicket(props: PageProps<"/staff/tickets/[id]"
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-[1fr_1fr]">
         {/* Ticket detail */}
+        <div className="space-y-6">
         <section className="card">
           <div className="flex items-center justify-between gap-3 border-b border-line px-6 py-3">
             <h2 className="text-sm font-bold">Member&apos;s ticket</h2>
-            <ListenButton size="sm" label="Listen to ticket" title={`${ticketNumber(t.id)}: ${t.goal_statement}`} text={`Goal: ${t.goal_statement}. What they typically eat: ${t.typical_diet}. Setbacks: ${t.setbacks}. Target: ${t.specific_target}.${t.extra_context ? ` Other context: ${t.extra_context}` : ""}`} />
+            <ListenButton size="sm" label="Listen to ticket" title={`${ticketNumber(t.id)}: ${t.goal_statement}`} text={`Goal: ${t.goal_statement}. What they typically eat: ${t.typical_diet}. Setbacks: ${t.setbacks}. Target: ${t.specific_target}.${t.extra_context ? ` Other context: ${t.extra_context}` : ""}${restrictionsText}`} />
           </div>
           <dl className="divide-y divide-line">
             {[
@@ -100,6 +107,8 @@ export default async function StaffTicket(props: PageProps<"/staff/tickets/[id]"
             <strong className="text-ink">Routing (rules, no AI):</strong> {t.routing_reason}
           </div>
         </section>
+        <RestrictionsCard r={restrictions} />
+        </div>
 
         {/* Work area */}
         <div className="space-y-6">

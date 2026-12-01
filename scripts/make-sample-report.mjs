@@ -30,6 +30,11 @@ const lines = [
   ["N", 11, "Triglycerides: 190 mg/dL       (ref < 150)"],
   ["N", 11, "Vitamin D, 25-Hydroxy: 22 ng/mL (ref 30-100)"],
   ["S", 6, ""],
+  ["B", 13, "Allergies, medications and problem list"],
+  ["N", 11, "Allergies: Peanuts (hives); Penicillin (rash)"],
+  ["N", 11, "Medications: Atorvastatin 20 mg daily"],
+  ["N", 11, "Problem list: Prediabetes; Hypertension, stage 1"],
+  ["S", 6, ""],
   ["B", 13, "Assessment"],
   ["N", 11, "Overweight with elevated A1c and LDL. Recommend nutrition counseling and repeat labs in 3 months."],
 ];

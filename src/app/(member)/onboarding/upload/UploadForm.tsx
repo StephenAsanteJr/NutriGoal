@@ -5,7 +5,7 @@ import { useActionState, useRef, useState } from "react";
 import { uploadReport, type UploadState } from "@/actions/profile";
 import { Alert } from "@/components/ui";
 
-export function UploadForm() {
+export function UploadForm({ aiRead = false }: { aiRead?: boolean }) {
   const [state, action, pending] = useActionState<UploadState, FormData>(uploadReport, undefined);
   const [file, setFile] = useState<File | null>(null);
   const [drag, setDrag] = useState(false);
@@ -44,6 +44,14 @@ export function UploadForm() {
                   ))}
                 </tbody>
               </table>
+            )}
+            {state.restrictionsAdded > 0 && (
+              <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-[6px] border border-bain/30 bg-bain-tint px-4 py-3 text-sm">
+                <span className="text-ink">
+                  <strong>{state.restrictionsAdded} dietary restriction{state.restrictionsAdded === 1 ? "" : "s"} added from this report.</strong> Your clinician will see {state.restrictionsAdded === 1 ? "it" : "them"} with every ticket.
+                </span>
+                <Link href="/onboarding/about#restrictions" className="link font-bold">Check them</Link>
+              </div>
             )}
             {(ex?.provider || ex?.reportDate) && (
               <p className="mt-4 text-xs text-muted">
@@ -124,6 +132,16 @@ export function UploadForm() {
         <span>This is my own report, and I agree to share it with the NutriGoal clinicians who review my tickets.</span>
       </label>
 
+      {aiRead && (
+        <label className="flex items-start gap-3 text-sm text-slate">
+          <input type="checkbox" name="ai_read" className="mt-0.5 h-4 w-4 accent-bcg-deep" />
+          <span>
+            If this is a scan or photo, read it with AI to find allergies, conditions, medicines and diets. It&apos;s sent once to our AI provider
+            and you check everything before your clinician relies on it.
+          </span>
+        </label>
+      )}
+
       <div className="flex flex-wrap items-center justify-between gap-4">
         <a href="/samples/sample-checkup-report.pdf" className="link text-sm" download>
           No report handy? Download a sample report to try it
@@ -133,8 +151,8 @@ export function UploadForm() {
         </button>
       </div>
       <p className="text-xs text-muted">
-        We read text-based PDFs on our own servers with simple pattern matching; nothing is sent to an outside AI service. Photos are
-        stored for your clinician to read.
+        We read text-based PDFs on our own servers with simple pattern matching, including allergies, conditions and medicines that affect
+        what you eat; nothing is sent to an outside AI service unless you tick the box above. Photos are stored for your clinician to read.
       </p>
     </form>
   );

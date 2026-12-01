@@ -1,4 +1,6 @@
 import "server-only";
+import { detectRestrictionsInText } from "./restrictions";
+import type { RestrictionItem } from "./restrictions-options";
 // Reads values from a text-based medical checkup PDF using plain pattern
 // matching. Nothing is sent to an outside service. Every value found is shown
 // to the member to confirm or correct before it becomes part of their build.
@@ -26,6 +28,10 @@ export type Extraction = {
   provider?: string;
   reportDate?: string;
   note: string;
+  /** Allergies, medical diets and medicine interactions found in the report (merged into the member's restrictions). */
+  restrictions?: RestrictionItem[];
+  /** The PDF had little or no text (likely a scan). */
+  scanned?: boolean;
 };
 
 const NUM = String.raw`(\d{1,4}(?:\.\d{1,2})?)`;
@@ -118,16 +124,17 @@ export function extractFromText(raw: string): Extraction {
   const provider = text.match(/(?:provider|physician|clinic|facility|ordering\s*(?:physician|provider))\s*[:\-]\s*([^\n]{3,60})/i)?.[1]?.trim();
   const reportDate = text.match(/(?:date\s*of\s*(?:service|visit|exam|report)|collected|report\s*date|visit\s*date)\s*[:\-]?\s*([0-9]{1,4}[\/\-.][0-9]{1,2}[\/\-.][0-9]{1,4})/i)?.[1];
 
+  const restrictions = detectRestrictionsInText(raw, "report");
   const note = found.length
     ? `Found ${found.length} value${found.length === 1 ? "" : "s"} in your report. Please check each one.`
     : "We couldn't read values from this file automatically. Your clinician will still see the report; please enter your details below.";
 
-  return { fields, found, provider, reportDate, note };
+  return { fields, found, provider, reportDate, note, restrictions };
 }
 
 export async function extractFromPdf(buffer: Buffer): Promise<Extraction> {
   const { extractText, getDocumentProxy } = await import("unpdf");
   const pdf = await getDocumentProxy(new Uint8Array(buffer));
   const { text } = await extractText(pdf, { mergePages: true });
-  return extractFromText(text);
+  return { ...extractFromText(text), scanned: text.replace(/\s+/g, "").length < 40 };
 }

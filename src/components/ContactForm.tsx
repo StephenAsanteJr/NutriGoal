@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useActionState, useEffect, useRef, useState } from "react";
 import { submitContact, type ContactState } from "@/actions/contact";
 import { Alert, Field } from "./ui";
+import { IconBadge } from "./art/Icons";
 
 type Prefill = { name?: string; email?: string; organization?: string; details?: string };
 
@@ -70,6 +71,50 @@ export function ContactForm({ topic, initialTopic, prefill = {}, onDone }: { top
         We use these details only to respond to you. See the <Link href="/legal/privacy" className="underline">Privacy Policy</Link>. Please don&apos;t include health information here.
       </p>
       <button className="btn-primary w-full !py-3" disabled={pending}>{pending ? "Sending…" : quote ? "Request a quote" : "Send"}</button>
+    </form>
+  );
+}
+
+/** Contact Us: name, email, subject line and message. */
+export function ContactUsForm({ topic = "general", subject = "" }: { topic?: string; subject?: string }) {
+  const [state, action, pending] = useActionState<ContactState, FormData>(submitContact, undefined);
+  const fe = state?.fieldErrors ?? {};
+  if (state?.ok) {
+    return (
+      <div className="py-6 text-center">
+        <IconBadge name="send" size="lg" className="ng-drift mb-3" />
+        <p className="font-display text-2xl">Message sent</p>
+        <p className="mt-1 text-sm text-slate">Thanks for reaching out. The NutriGoal team usually replies within two business days.</p>
+      </div>
+    );
+  }
+  return (
+    <form action={action} className="space-y-4" noValidate>
+      {state?.error && <Alert>{state.error}</Alert>}
+      <input type="hidden" name="form" value="contact" />
+      <input type="hidden" name="topic" value={topic} />
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <Field label="Name" name="name" error={fe.name}>
+          <input id="name" name="name" autoComplete="name" className="input" aria-invalid={!!fe.name} />
+        </Field>
+        <Field label="Email" name="email" error={fe.email}>
+          <input id="email" name="email" type="email" autoComplete="email" className="input" aria-invalid={!!fe.email} />
+        </Field>
+      </div>
+      <Field label="Subject" name="subject" error={fe.subject}>
+        <input id="subject" name="subject" defaultValue={subject} maxLength={150} className="input" aria-invalid={!!fe.subject} />
+      </Field>
+      <Field label="Message" name="details" error={fe.details}>
+        <textarea id="details" name="details" rows={6} maxLength={4000} className="input" aria-invalid={!!fe.details} />
+      </Field>
+      <div className="hidden" aria-hidden>
+        <label htmlFor="website">Website</label>
+        <input id="website" name="website" tabIndex={-1} autoComplete="off" />
+      </div>
+      <p className="text-xs text-muted">
+        We use these details only to reply to you (<Link href="/legal/privacy" className="underline">Privacy Policy</Link>). Please don&apos;t include health information here.
+      </p>
+      <button className="btn-primary w-full !py-3" disabled={pending}>{pending ? "Sending…" : "Send message"}</button>
     </form>
   );
 }

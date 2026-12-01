@@ -84,6 +84,33 @@ export async function estimateBodyFromPhoto(base64: string, mediaType: "image/jp
   });
 }
 
+// ---------- Scanned medical documents: dietary restrictions ----------
+export const ScannedRecordSchema = z.object({
+  readable: z.boolean().describe("False if this is not a medical document or the text can't be read."),
+  food_allergies: z.array(z.string()).describe("Food allergies and food intolerances exactly as written (e.g. 'peanuts', 'lactose intolerance'). Exclude drug and environmental allergies. Include 'no known food allergies' or 'NKA' if stated."),
+  conditions: z.array(z.string()).describe("Current diagnoses or problem-list items as written. Exclude family history, resolved and ruled-out conditions."),
+  medications: z.array(z.string()).describe("Current medication names as written, without doses."),
+  diets: z.array(z.string()).describe("Diet orders or eating patterns stated in the document, e.g. 'low sodium', 'renal diet', 'vegetarian'."),
+});
+
+/** Read allergies, conditions, medicines and diets from a scanned report or photo. Only on the member's request. */
+export async function readScannedRecord(base64: string, mediaType: "image/jpeg" | "image/png" | "image/webp" | "application/pdf") {
+  const doc: Anthropic.Beta.BetaContentBlockParam =
+    mediaType === "application/pdf"
+      ? { type: "document", source: { type: "base64", media_type: "application/pdf", data: base64 } }
+      : { type: "image", source: { type: "base64", media_type: mediaType, data: base64 } };
+  return structured({
+    schema: ScannedRecordSchema,
+    effort: "low",
+    maxTokens: 3000,
+    system:
+      "You transcribe items from a member's own medical document for a nutrition service. Copy only what the document states about food " +
+      "allergies and intolerances, current conditions, current medications and diet orders. Do not infer, diagnose or add anything that " +
+      "isn't written. Leave a list empty when the document doesn't mention it. Ignore names, addresses, ID numbers and other identifiers.",
+    content: [doc, { type: "text", text: "List the food allergies, current conditions, current medications and diet orders written in this document." }],
+  });
+}
+
 // ---------- Voice mode: member ticket ----------
 const goalIds = GOAL_TYPES.map((g) => g.id) as [string, ...string[]];
 export const TicketDraftSchema = z.object({

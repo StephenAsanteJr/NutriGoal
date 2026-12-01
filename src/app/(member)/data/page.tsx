@@ -56,7 +56,7 @@ export default async function DataPage(props: PageProps<"/data">) {
 
       {tab === "connect" && (
         <div className="space-y-6">
-          {typeof sp.epic === "string" && sp.epic === "ok" && <Alert tone="good">Connected to MyChart: {String(sp.n ?? 0)} new results imported. Your build now uses the latest values.</Alert>}
+          {typeof sp.epic === "string" && sp.epic === "ok" && <Alert tone="good">Connected to MyChart: {String(sp.n ?? 0)} new results imported. Your build now uses the latest values.{Number(sp.r ?? 0) > 0 && <> We also added {String(sp.r)} dietary restriction{Number(sp.r) === 1 ? "" : "s"} from your allergies, problems and medicines. <Link href="/onboarding/about#restrictions" className="underline">Check them</Link>.</>}</Alert>}
           {typeof sp.epic === "string" && EPIC_MSG[sp.epic] && <Alert tone={EPIC_MSG[sp.epic][1]}>{EPIC_MSG[sp.epic][0]}</Alert>}
 
           <section className="card p-6">

@@ -50,8 +50,9 @@ export default async function Inbox(props: PageProps<"/staff/inbox">) {
                 <div className="mt-1 font-bold">
                   {r.name}{r.organization ? <span className="font-normal text-slate"> · {r.organization}</span> : null}
                 </div>
-                <a href={`mailto:${r.email}?subject=${encodeURIComponent(r.topic === "quote" ? "Your NutriGoal quote" : "Re: your message to NutriGoal")}`} className="link text-xs">{r.email}</a>
-                {r.details && <p className="mt-2 whitespace-pre-line text-slate">{r.details}</p>}
+                <a href={`mailto:${r.email}?subject=${encodeURIComponent(r.topic === "quote" ? "Your NutriGoal quote" : `Re: ${r.subject ?? "your message to NutriGoal"}`)}`} className="link text-xs">{r.email}</a>
+                {r.subject && <p className="mt-2 font-bold text-ink">{r.subject}</p>}
+                {r.details && <p className="mt-1 whitespace-pre-line text-slate">{r.details}</p>}
               </div>
               <form action={setContactStatus} className="flex items-start gap-2">
                 <input type="hidden" name="id" value={r.id} />

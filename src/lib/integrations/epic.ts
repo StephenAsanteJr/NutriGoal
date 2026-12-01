@@ -7,7 +7,11 @@ import "server-only";
 import crypto from "node:crypto";
 
 export const EPIC_FHIR_BASE = process.env.EPIC_FHIR_BASE ?? "https://fhir.epic.com/interconnect-fhir-oauth/api/FHIR/R4";
-export const EPIC_SCOPES = "openid fhirUser launch/patient patient/Patient.read patient/Observation.read";
+// Allergies, problems and medications let NutriGoal pre-fill a member's dietary restrictions. If the Epic
+// app registration doesn't include them yet, set EPIC_SCOPES to the scopes it does have.
+export const EPIC_SCOPES =
+  process.env.EPIC_SCOPES ??
+  "openid fhirUser launch/patient patient/Patient.read patient/Observation.read patient/AllergyIntolerance.read patient/Condition.read patient/MedicationRequest.read";
 
 export function epicEnabled() {
   return !!process.env.EPIC_CLIENT_ID;
@@ -42,6 +46,24 @@ export async function fetchObservations(accessToken: string, patient: string) {
       out.push(b);
       url = b.link?.find((l) => l.relation === "next")?.url ?? null;
     }
+  }
+  return out;
+}
+
+/** Allergies, active problems and medications, for dietary restrictions. Each is optional: a 403 or error just skips it. */
+export async function fetchRestrictionResources(accessToken: string, patient: string) {
+  const p = encodeURIComponent(patient);
+  const queries = [
+    `AllergyIntolerance?patient=${p}`,
+    `Condition?patient=${p}&category=problem-list-item`,
+    `MedicationRequest?patient=${p}&status=active`,
+  ];
+  const out: unknown[] = [];
+  for (const q of queries) {
+    try {
+      const r = await fetch(`${EPIC_FHIR_BASE}/${q}`, { headers: { Authorization: `Bearer ${accessToken}`, Accept: "application/fhir+json" }, signal: AbortSignal.timeout(15000) });
+      if (r.ok) out.push(await r.json());
+    } catch {}
   }
   return out;
 }

@@ -20,6 +20,8 @@ import {
   type Sex,
 } from "@/lib/biometrics";
 import { extractFromPdf, type Extraction } from "@/lib/report-extract";
+import { mergeImportedRestrictions, restrictionsFromLists } from "@/lib/restrictions";
+import { aiAvailable, readScannedRecord } from "@/lib/ai";
 import { HAIR_COLORS, HAIR_STYLES, MEDICATION_STAGES, SKIN_TONES, type HairStyleId, type SkinToneId, FACIAL_HAIR, type FacialHairId } from "@/lib/domain";
 import { addWeighIn, getProfile, saveSettings } from "@/lib/data";
 
@@ -191,7 +193,7 @@ export async function saveProfile(_: ProfileFormState, fd: FormData): Promise<Pr
 
 export type UploadState =
   | { error?: string; ok?: false }
-  | { ok: true; reportId: string; fileName: string; extraction: Extraction | null; isImage: boolean }
+  | { ok: true; reportId: string; fileName: string; extraction: Extraction | null; isImage: boolean; restrictionsAdded: number }
   | undefined;
 
 const MAX_BYTES = 10 * 1024 * 1024;
@@ -233,6 +235,27 @@ export async function uploadReport(_: UploadState, fd: FormData): Promise<Upload
     note = "Photos are stored securely for your clinician to read. Please enter your details on the next screen.";
   }
 
+  // Dietary restrictions: from the PDF's text, or (only if the member asked) an AI reading of a scan or photo.
+  let restrictionsAdded = 0;
+  if (extraction?.restrictions?.length) restrictionsAdded += mergeImportedRestrictions(user.id, extraction.restrictions, "report");
+  const scanned = kind.mime !== "application/pdf" || !extraction || extraction.scanned;
+  if (scanned && fd.get("ai_read") && aiAvailable()) {
+    try {
+      const r = await readScannedRecord(buf.toString("base64"), kind.mime as "image/jpeg" | "image/png" | "image/webp" | "application/pdf");
+      if (r.readable) {
+        const items = restrictionsFromLists({ foodAllergies: r.food_allergies, conditions: r.conditions, medications: r.medications, diets: r.diets }, "report");
+        restrictionsAdded += mergeImportedRestrictions(user.id, items, "report");
+        extraction = { ...(extraction ?? { fields: {}, found: [], note }), restrictions: items };
+      }
+    } catch {
+      // The clinician still reads the scan; the member can add restrictions by hand.
+    }
+  }
+  if (restrictionsAdded) {
+    note += ` We also found ${restrictionsAdded} dietary restriction${restrictionsAdded === 1 ? "" : "s"} (allergies, medical diets or medicines) and added ${restrictionsAdded === 1 ? "it" : "them"} to your profile for you to check.`;
+    if (extraction) extraction.note = note;
+  }
+
   db()
     .prepare(
       `INSERT INTO medical_reports (id, user_id, original_name, stored_name, mime, size_bytes, provider, report_date, extracted_json, extraction_note, uploaded_at)
@@ -258,5 +281,6 @@ export async function uploadReport(_: UploadState, fd: FormData): Promise<Upload
     fileName: file.name,
     extraction: extraction ?? { fields: {}, found: [], note },
     isImage: kind.mime !== "application/pdf",
+    restrictionsAdded,
   };
 }

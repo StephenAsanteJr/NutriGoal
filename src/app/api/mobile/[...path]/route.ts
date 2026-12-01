@@ -28,6 +28,8 @@ import { clinicianDashboard, financeDashboard, opsDashboard } from "@/lib/analyt
 import { getOrgForManager, orgReport } from "@/lib/org-wellness";
 import { CUISINES, cuisineById, cuisineExamples } from "@/lib/cuisines";
 import { demographicsSummary, getDemographics } from "@/lib/demographics";
+import { getRestrictions, restrictionsSummary, saveMemberRestrictions } from "@/lib/restrictions";
+import { RESTRICTION_GROUPS, SOURCE_LABEL } from "@/lib/restrictions-options";
 import { pendingDocs, recordAcceptance } from "@/lib/legal-accept";
 import { parseFeatures } from "@/lib/avatar-art";
 import { pushEnabled, registerPushToken, removePushTokens, validPushToken } from "@/lib/push";
@@ -226,6 +228,8 @@ export async function GET(req: Request, ctx: Ctx) {
       // Care context for the clinician (never sent to the member's organization).
       about: user.role === "member" ? null : demographicsSummary(getDemographics(t.user_id)).map(([label, value]) => ({ label, value })),
       memberCuisines: user.role === "member" ? [] : getDemographics(t.user_id)?.cuisines ?? [],
+      // Allergies, medical diets and food choices: what the clinician must plan around.
+      restrictions: restrictionsSummary(getRestrictions(t.user_id)),
     });
   }
 
@@ -259,6 +263,12 @@ export async function GET(req: Request, ctx: Ctx) {
   }
 
   if (path === "notifications") return json({ notifications: listNotifications(user.id, 40) });
+  // Members' dietary restrictions (catalog + what's saved, including items imported from records).
+  if (path === "restrictions") {
+    if (user.role !== "member") return json({ error: "Members only." }, 403);
+    const r = getRestrictions(user.id);
+    return json({ groups: RESTRICTION_GROUPS, items: r.items, notes: r.notes, sourceLabels: SOURCE_LABEL });
+  }
   return json({ error: "Not found." }, 404);
 }
 
@@ -406,6 +416,13 @@ export async function POST(req: Request, ctx: Ctx) {
       avatar_json: JSON.stringify(parseFeatures(body.features, sex)),
     });
     return json({ ok: true });
+  }
+
+  if (path === "restrictions") {
+    if (user.role !== "member") return json({ error: "Members only." }, 403);
+    const ids = Array.isArray(body.ids) ? body.ids.map(String).slice(0, 80) : [];
+    saveMemberRestrictions(user.id, ids, String(body.other ?? ""), String(body.notes ?? ""));
+    return json({ ok: true, restrictions: restrictionsSummary(getRestrictions(user.id)) });
   }
 
   if (path === "weigh-ins") {

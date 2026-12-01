@@ -9,6 +9,8 @@ import { PaymentOptions } from "./PaymentOptions";
 import { discardDraft } from "@/actions/tickets";
 import { stripeEnabled } from "@/lib/stripe";
 import { Alert } from "@/components/ui";
+import { RestrictionsCard } from "@/components/RestrictionsCard";
+import { getRestrictions, restrictionsSummary } from "@/lib/restrictions";
 
 export const metadata: Metadata = { title: "New goal ticket" };
 
@@ -23,6 +25,8 @@ export default async function NewTicketPage(props: PageProps<"/tickets/new">) {
   const showOptions = !!draft && !editing;
   const sub = getActiveSubscription(user.id);
   const stage = getProfile(user.id)?.medication_stage ?? "none";
+  const restrictions = restrictionsSummary(getRestrictions(user.id));
+  const back = draft ? `/tickets/new?draft=${draft.id}${editing ? "&edit=1" : ""}` : "/tickets/new";
 
   return (
     <div>
@@ -36,6 +40,11 @@ export default async function NewTicketPage(props: PageProps<"/tickets/new">) {
           <span className="h-px w-10 bg-line" aria-hidden />
           <StepDot n={3} label="Clinician responds in 48 hrs" state="todo" />
         </ol>
+      </div>
+
+      <div className="mb-6">
+        <RestrictionsCard r={restrictions} audience="member" editHref={`/onboarding/about?next=${encodeURIComponent(back)}#restrictions`} compact />
+        <p className="mt-2 text-xs text-muted">Your clinician sees these with your ticket. Keep them up to date before you submit.</p>
       </div>
 
       {!showOptions ? (

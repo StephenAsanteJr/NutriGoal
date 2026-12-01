@@ -60,6 +60,7 @@ export default function Account() {
           <SectionLabel>Membership</SectionLabel>
           <RowGroup>
             <Row icon="ribbon" tone={plan ? "green" : "ink"} title={plan ?? "No membership yet"} subtitle={plan ? `${member!.membership!.credits} ticket credit${member!.membership!.credits === 1 ? "" : "s"} left` : "$34.99/mo or $360/yr, one ticket every month"} subtitleTone={plan ? "green" : "muted"} onPress={() => web("/membership")} />
+            <Row icon="nutrition-outline" tone="red" title="Dietary restrictions" subtitle="Allergies, medical diets and food choices your clinician plans around" onPress={() => router.push("/restrictions")} />
             <Row icon="receipt" tone="red" title="Payments and receipts" onPress={() => web("/payments")} />
             <Row icon="settings-outline" tone="red" title="Goals, units and reminders" subtitle="Your settings, like MyFitnessPal's" onPress={() => web("/membership?tab=settings")} />
           </RowGroup>
