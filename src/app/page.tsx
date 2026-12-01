@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Logo, LogoLockup } from "@/components/Logo";
 import { getCurrentUser, homeFor } from "@/lib/auth";
-import { PRICES, money } from "@/lib/domain";
+import { PRICES, SUPPORT_PACK, money } from "@/lib/domain";
 import { Icon, IconBadge, type IconName } from "@/components/art/Icons";
 import { HeroArt } from "@/components/art/HeroArt";
 import { GoalGuide, GuideLauncherButton } from "@/components/GoalGuide";
@@ -10,7 +10,7 @@ import { GoalGuide, GuideLauncherButton } from "@/components/GoalGuide";
 const STEPS = [
   { n: "01", icon: "person" as IconName, title: "Build your profile", body: "Enter your health data or upload your latest checkup report. We turn it into a physical build and biometric card." },
   { n: "02", icon: "ticket" as IconName, title: "Open a goal ticket", body: "One goal at a time: what you eat, what gets in the way, and the exact target you want to hit." },
-  { n: "03", icon: "card" as IconName, title: "Pay once or join", body: `${money(PRICES.ticketOneTime)} for a single ticket, or a membership that includes a ticket every month.` },
+  { n: "03", icon: "card" as IconName, title: "Pay per ticket or join", body: `${money(PRICES.ticketOneTime)} for your first ticket each month, or a membership with a ticket every month plus ongoing Support Pack counseling.` },
   { n: "04", icon: "chat" as IconName, title: "A clinician writes back", body: "Plain rules route your ticket to a matched physician or dietitian. They read it and write your plan." },
   { n: "05", icon: "clipboard" as IconName, title: "Follow 5–6 clear steps", body: "A concise recommendation up top and 5–6 action steps, each with a timeframe, within 48 hours." },
 ];
@@ -58,6 +58,7 @@ export default async function Landing() {
             <a href="#join" className="hidden hover:text-bcg-fresh sm:inline">Join</a>
             <a href="#partners" className="hidden hover:text-bcg-fresh sm:inline">Partners</a>
             <Link href="/enterprise" className="hidden hover:text-bcg-fresh sm:inline">For organizations</Link>
+            <Link href="/find-an-expert" className="hidden hover:text-bcg-fresh sm:inline">Find your expert</Link>
             <Link href="/contact" className="hidden hover:text-bcg-fresh sm:inline">Contact</Link>
             <Link href="/login" className="hover:text-bcg-fresh">Sign in</Link>
             <Link href="/signup" className="btn-primary !py-2">Get started</Link>
@@ -106,7 +107,7 @@ export default async function Landing() {
             {([
               ["clock", "48 hrs", "to a written plan from a real clinician"],
               ["clipboard", "5–6", "actionable steps, each with a timeframe"],
-              ["coin", money(PRICES.ticketOneTime), "per ticket vs. $75–150 for a dietitian visit"],
+              ["coin", money(PRICES.ticketOneTime), "first ticket each month vs. $75–150 for a dietitian visit"],
               ["stethoscope", "0", "AI-written plans: a credentialed person writes and signs every one"],
             ] as [IconName, string, string][]).map(([icon, k, v], i) => (
               <div key={k} className="group bg-ink/80 p-6" data-reveal style={{ ["--d" as string]: `${i * 90}ms` }}>
@@ -242,7 +243,23 @@ export default async function Landing() {
               </p>
             </div>
           </div>
-          <GuideLauncherButton className="btn-primary !px-7 !py-3" />
+          <div className="flex flex-wrap gap-3">
+            <GuideLauncherButton className="btn-primary !px-7 !py-3" />
+            <Link href="/find-an-expert" className="btn-outline !px-7 !py-3">Find your expert</Link>
+          </div>
+        </div>
+        <div className="mx-auto mt-10 max-w-7xl px-6" data-reveal>
+          <div className="grid grid-cols-1 gap-4 rounded-[6px] border border-line bg-mist/60 p-6 md:grid-cols-[auto_1fr_auto] md:items-center">
+            <IconBadge name="person" />
+            <div>
+              <h3 className="text-lg font-bold">Matched like a dietitian would match you</h3>
+              <p className="mt-1 text-sm text-slate">
+                Specialty, language, how you pay and whether you want to meet in person. Tell us yours and we&apos;ll show the NutriGoal clinician you&apos;d work with,
+                or point you to a specialist if someone else would serve you better.
+              </p>
+            </div>
+            <Link href="/find-an-expert" className="link text-sm font-bold">Answer 5 questions →</Link>
+          </div>
         </div>
       </section>
 
@@ -276,14 +293,14 @@ export default async function Landing() {
       <section id="pricing" className="py-20">
         <div className="mx-auto max-w-7xl px-6">
           <div className="eyebrow">Pricing</div>
-          <h2 className="font-display mt-3 text-4xl">Pay per ticket, or join for a ticket every month</h2>
+          <h2 className="font-display mt-3 text-4xl">Pay per ticket, or join for ongoing support</h2>
           <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-3">
             <PriceCard
               icon="ticket"
-              name="Single ticket"
+              name="Goal ticket"
               price={money(PRICES.ticketOneTime)}
-              unit="one time"
-              points={["One goal, one written plan", "Matched physician or dietitian", "Response within 48 hours"]}
+              unit="first ticket each month"
+              points={["One goal, one written plan", "Matched physician or dietitian", "Response within 48 hours", `More tickets that month: ${money(PRICES.ticketFollowUp)} each`]}
             />
             <PriceCard
               icon="repeat"
@@ -291,7 +308,7 @@ export default async function Landing() {
               name="Membership"
               price={money(PRICES.subscriptionMonthly)}
               unit="per month"
-              points={["1 goal ticket every month", `Daily Support Pack (${money(PRICES.supportPack)}/mo value)`, `Extra tickets at ${money(PRICES.extraTicketMember)}`, "Member offers from verified partners"]}
+              points={["1 goal ticket every month", `Support Pack: ${SUPPORT_PACK.miniRequestsPerMonth} mini-requests a month to your nutritionist`, "Geared to diabetes, kidney health, weight, GLP-1 and more", "A physician watches for anything significant", `Extra tickets at ${money(PRICES.extraTicketMember)}`]}
             />
             <PriceCard
               icon="calendar"

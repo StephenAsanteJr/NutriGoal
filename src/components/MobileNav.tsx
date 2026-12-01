@@ -14,6 +14,7 @@ const ICONS: Record<string, React.ReactNode> = {
   bell: <path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10.3 20a1.9 1.9 0 0 0 3.4 0" />,
   chart: <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />,
   org: <path d="M4 21V5l8-3 8 3v16M9 21v-4h6v4M8 8h2M14 8h2M8 12h2M14 12h2" />,
+  chat: <path d="M4 5h16v11H9l-5 4zM8 9h8M8 12h5" />,
 };
 
 /** Bottom tab bar for phones (hidden from md up, where the top navigation shows). */
@@ -26,6 +27,7 @@ export function MobileNav({ role }: { role: "member" | "clinician" | "manager" |
           { href: "/tickets", label: "Tickets", icon: "tickets" },
           { href: "/tickets/new", label: "New", icon: "plus", primary: true },
           { href: "/marketplace", label: "Market", icon: "market" },
+          { href: "/support", label: "Support", icon: "chat" },
           { href: "/membership", label: "Member", icon: "member" },
         ]
       : role === "org_manager"
@@ -40,6 +42,7 @@ export function MobileNav({ role }: { role: "member" | "clinician" | "manager" |
               { href: "/staff/ops", label: "Ops", icon: "chart" },
               { href: "/staff/finance", label: "Finance", icon: "chart" },
               { href: "/staff", label: "Tickets", icon: "queue" },
+              { href: "/staff/support", label: "Support", icon: "chat" },
               { href: "/staff/team", label: "Team", icon: "people" },
               { href: "/staff/organizations", label: "Orgs", icon: "org" },
               { href: "/staff/marketplace", label: "Partners", icon: "market" },
@@ -48,6 +51,7 @@ export function MobileNav({ role }: { role: "member" | "clinician" | "manager" |
           : [
               { href: "/staff/dashboard", label: "Dashboard", icon: "chart" },
               { href: "/staff", label: "Queue", icon: "queue" },
+              { href: "/staff/support", label: "Requests", icon: "chat" },
               { href: "/staff/members", label: "Members", icon: "people" },
               { href: "/notifications", label: "Alerts", icon: "bell" },
             ];

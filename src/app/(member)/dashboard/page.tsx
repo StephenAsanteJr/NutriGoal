@@ -6,6 +6,7 @@ import { BuildPanel, lookFrom, memberCode } from "@/components/BuildPanel";
 import { hasMarketplaceAccess } from "@/lib/access";
 import { Alert, PageHeader, StatusPill, timeAgo } from "@/components/ui";
 import { MEMBERSHIP, PARTNER_CATEGORIES, PRICES, goalLabel, money, ticketNumber } from "@/lib/domain";
+import { usageFor } from "@/lib/support";
 import { IconBadge } from "@/components/art/Icons";
 
 export const metadata: Metadata = { title: "My build" };
@@ -18,6 +19,7 @@ export default async function Dashboard(props: PageProps<"/dashboard">) {
   const tickets = listTicketsForMember(user.id).filter((t) => t.status !== "awaiting_payment");
   const drafts = listTicketsForMember(user.id).filter((t) => t.status === "awaiting_payment");
   const sub = getActiveSubscription(user.id);
+  const supportUsage = usageFor(user.id);
   const reports = listReports(user.id);
   const goalTypes = new Set(tickets.map((t) => t.goal_type));
   const partners = listPartners(user.id)
@@ -121,13 +123,19 @@ export default async function Dashboard(props: PageProps<"/dashboard">) {
                   {sub.ticket_credits > 0 ? "1 included ticket available this month." : `This month's ticket is used. Extra tickets are ${money(PRICES.extraTicketMember)}.`}{" "}
                   Next ticket credit {new Date(sub.credits_reset_at).toLocaleDateString("en-US", { month: "short", day: "numeric" })}.
                 </p>
-                <Link href="/membership" className="link mt-3 inline-block text-sm">Manage membership</Link>
+                <p className="mt-2 text-sm text-slate">
+                  Support Pack: <strong className="text-ink">{supportUsage.remaining} of {supportUsage.limit}</strong> mini-requests left this month.
+                </p>
+                <div className="mt-3 flex flex-wrap gap-4 text-sm">
+                  <Link href="/support" className="link">Ask your nutritionist</Link>
+                  <Link href="/membership" className="link">Manage membership</Link>
+                </div>
               </>
             ) : (
               <>
                 <div className="font-display mt-2 text-2xl">{money(PRICES.subscriptionMonthly)}/month</div>
                 <p className="mt-1 text-sm text-slate">
-                  A goal ticket every month, the Daily Support Pack and member pricing. Or {money(PRICES.subscriptionYearly)}/year.
+                  A goal ticket every month, plus the Support Pack: ongoing counseling with your own nutritionist. Or {money(PRICES.subscriptionYearly)}/year.
                 </p>
                 <Link href="/membership" className="btn-dark mt-4">See membership</Link>
               </>

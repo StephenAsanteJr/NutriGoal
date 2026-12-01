@@ -10,7 +10,7 @@ import {
   addWeighIn, getActiveSubscription, getProfile, getResponse, getSettings, getTicket, listClinicians, listNotifications,
   listPartners, listTicketsForMember, listTicketsForStaff, nudgeCounts, saveSettings, toBuildInput, unreadCount, type TicketWithPeople,
 } from "@/lib/data";
-import { FACIAL_HAIR, GOAL_TYPES, HAIR_COLORS, HAIR_STYLES, SKIN_TONES, TICKET_STATUS, TRACKING_APPS, goalLabel, money, skinTone, ticketNumber, type FacialHairId, type HairStyleId, type SkinToneId } from "@/lib/domain";
+import { FACIAL_HAIR, GOAL_TYPES, HAIR_COLORS, PRICES, SUPPORT_PACK, HAIR_STYLES, SKIN_TONES, TICKET_STATUS, TRACKING_APPS, goalLabel, money, skinTone, ticketNumber, type FacialHairId, type HairStyleId, type SkinToneId } from "@/lib/domain";
 import { hasMarketplaceAccess } from "@/lib/access";
 import { getLocation, trainersNear } from "@/lib/trainers";
 import { computeTrends } from "@/lib/integrations/trends";
@@ -36,6 +36,12 @@ import { pushEnabled, registerPushToken, removePushTokens, validPushToken } from
 import { MANAGEMENT_DENIED, managementBlocked } from "@/lib/management-access";
 import { DOCS, DOC_ORDER, LEGAL, contractPreamble, contractSections, type DocId } from "@/lib/legal";
 import { tierById } from "@/lib/enterprise";
+import {
+  careTeam, createMiniRequest, escalateMiniRequest, getSupportPlan, hasSupportPack, listMiniRequestsForMember, listMiniRequestsForStaff, replyToMiniRequest,
+  reviewMiniRequest, saveSupportPlan, staffCanAct, staffSupportCounts, stepProgress, toggleStep, usageFor, type MiniRequestView,
+} from "@/lib/support";
+import { FLAG_LABEL, SUPPORT_FOCUS, supportFocus } from "@/lib/support-options";
+import { ticketPriceFor } from "@/lib/pricing";
 
 type Ctx = { params: Promise<{ path: string[] }> };
 const iso = (d: Date) => d.toISOString();
@@ -53,6 +59,27 @@ function ticketSummary(t: TicketWithPeople, nudges?: Map<number, { n: number }>)
     dueAt: t.due_at,
     respondedAt: t.responded_at,
     nudges: nudges?.get(t.id)?.n ?? 0,
+  };
+}
+
+function miniRequestPayload(r: MiniRequestView) {
+  return {
+    id: r.id,
+    body: r.body,
+    createdAt: r.created_at,
+    member: r.member_name,
+    focus: supportFocus(r.focus)?.label ?? null,
+    goal: r.ongoing_goal,
+    flag: r.flag,
+    flagLabel: r.escalated_at && r.flag !== "critical" ? "Sent to physician" : FLAG_LABEL[r.flag],
+    flagged: r.flag !== "routine" || !!r.escalated_at,
+    reasons: r.reasons,
+    answered: !!r.answered_at,
+    physicianReviewed: !!r.physician_reviewed_at,
+    step: r.ticket_id && r.step_title ? { ticketId: r.ticket_id, number: ticketNumber(r.ticket_id), index: (r.step_index ?? 0) + 1, title: r.step_title } : null,
+    nutritionist: r.nutritionist_name,
+    physician: r.physician_name,
+    replies: r.replies.map((x) => ({ id: x.id, author: x.author_name, credential: x.author_credential, role: x.author_role, body: x.body, at: x.created_at })),
   };
 }
 
@@ -103,6 +130,15 @@ async function home(user: User, origin: string) {
       look: { skin: skinTone(s.skin_tone).hex, skinShade: skinTone(s.skin_tone).shade, hairStyle: s.hair_style, hairColor: s.hair_color, facialHair: s.facial_hair, features: parseFeatures(s.avatar_json, input?.sex) },
       lookIds: { skinTone: s.skin_tone },
       membership: sub ? { plan: sub.plan, credits: sub.ticket_credits } : null,
+      support: (() => {
+        const has = hasSupportPack(user.id);
+        const u = usageFor(user.id);
+        return { hasPack: has, setUp: has && !!getSupportPlan(user.id), remaining: u.remaining, limit: u.limit };
+      })(),
+      ticketPrice: (() => {
+        const p = ticketPriceFor(user.id);
+        return { cents: p.cents, label: money(p.cents), followUp: p.followUp };
+      })(),
       marketplace: hasMarketplaceAccess(user.id),
       nutrition: t.current.length ? { avgKcal: t.averages.calories && Math.round(t.averages.calories), avgProtein: t.averages.protein_g && Math.round(t.averages.protein_g), insights: t.insights.slice(0, 3).map((i) => i.text) } : null,
       tickets: listTicketsForMember(user.id).filter((x) => x.status !== "awaiting_payment").slice(0, 5).map((x) => ticketSummary(x)),
@@ -132,7 +168,8 @@ async function home(user: User, origin: string) {
     const all = listTicketsForStaff({ clinicianId: user.id });
     const open = all.filter((x) => x.status !== "responded");
     return {
-      role: "clinician", name: user.name, credential: user.credential, unread,
+      role: "clinician", name: user.name, credential: user.credential, physician: user.clinician_type === "MD", unread,
+      miniRequests: staffSupportCounts(user),
       counts: { open: open.length, dueSoon: open.filter((x) => x.due_at && new Date(x.due_at).getTime() - Date.now() < 12 * 3600_000).length, nudged: open.filter((x) => nudges.has(x.id)).length, responded: all.length - open.length },
       queue: open.map((x) => ticketSummary(x, nudges)),
       stats: (() => {
@@ -153,6 +190,7 @@ async function home(user: User, origin: string) {
   const revenue = (db().prepare("SELECT COALESCE(SUM(amount_cents),0) AS c FROM payments WHERE created_at >= ?").get(iso(new Date(Date.now() - 30 * 86400_000))) as { c: number }).c;
   return {
     role: "manager", name: user.name, unread,
+    miniRequests: staffSupportCounts(user),
     kpis: {
       open: open.length,
       dueSoon: open.filter((x) => x.due_at && new Date(x.due_at).getTime() - Date.now() < 12 * 3600_000).length,
@@ -230,6 +268,7 @@ export async function GET(req: Request, ctx: Ctx) {
       memberCuisines: user.role === "member" ? [] : getDemographics(t.user_id)?.cuisines ?? [],
       // Allergies, medical diets and food choices: what the clinician must plan around.
       restrictions: restrictionsSummary(getRestrictions(t.user_id)),
+      progress: user.role === "member" && r ? { done: [...stepProgress(t.id)], supportPack: hasSupportPack(user.id) } : null,
     });
   }
 
@@ -268,6 +307,42 @@ export async function GET(req: Request, ctx: Ctx) {
     if (user.role !== "member") return json({ error: "Members only." }, 403);
     const r = getRestrictions(user.id);
     return json({ groups: RESTRICTION_GROUPS, items: r.items, notes: r.notes, sourceLabels: SOURCE_LABEL });
+  }
+  // Support Pack (members): focus, usage, care team, mini-requests and plan steps to ask about.
+  if (path === "support") {
+    if (user.role !== "member") return json({ error: "Members only." }, 403);
+    const has = hasSupportPack(user.id);
+    const plan = has ? getSupportPlan(user.id) : null;
+    const focus = supportFocus(plan?.focus);
+    const team = plan ? careTeam(user.id) : null;
+    const person = (p: { name: string; credential: string | null } | null | undefined) => (p ? `${p.name}${p.credential ? `, ${p.credential}` : ""}` : null);
+    return json({
+      hasPack: has,
+      name: SUPPORT_PACK.name,
+      replyHours: SUPPORT_PACK.replyHours,
+      prices: { monthly: money(PRICES.subscriptionMonthly), yearly: money(PRICES.subscriptionYearly), supportPack: money(PRICES.supportPack) },
+      focusOptions: SUPPORT_FOCUS.map((f) => ({ id: f.id, label: f.label, blurb: f.blurb })),
+      plan: plan ? { focus: plan.focus, focusLabel: focus?.label ?? plan.focus, goal: plan.ongoing_goal, physicianWatch: focus?.physicianWatch ?? null } : null,
+      usage: usageFor(user.id),
+      team: team ? { nutritionist: person(team.nutritionist), physician: person(team.physician) } : null,
+      requests: has ? listMiniRequestsForMember(user.id).map(miniRequestPayload) : [],
+      steps: has
+        ? listTicketsForMember(user.id)
+            .filter((t) => t.status === "responded")
+            .slice(0, 5)
+            .flatMap((t) => (getResponse(t.id)?.steps ?? []).map((st, i) => ({ ticketId: t.id, stepIndex: i, label: `${ticketNumber(t.id)} · Step ${i + 1}: ${st.title}` })))
+        : [],
+    });
+  }
+  // Mini-requests for the care team (dietitians: their members; physicians: flagged; management: all).
+  if (path === "mini-requests") {
+    if (user.role === "member") return json({ error: "Care team only." }, 403);
+    const list = listMiniRequestsForStaff(user, 150);
+    return json({
+      physician: user.clinician_type === "MD",
+      manager: user.role === "manager",
+      requests: list.map((r) => ({ ...miniRequestPayload(r), can: staffCanAct(user, r) })),
+    });
   }
   return json({ error: "Not found." }, 404);
 }
@@ -365,7 +440,8 @@ export async function POST(req: Request, ctx: Ctx) {
       .run(user.id, d.data.goal_type, d.data.goal_statement, d.data.typical_diet, d.data.setbacks, d.data.specific_target, nowIso());
     const id = Number(r.lastInsertRowid);
     const sub = getActiveSubscription(user.id);
-    return json({ id, number: ticketNumber(id), canRedeem: !!sub && sub.ticket_credits > 0 });
+    const price = ticketPriceFor(user.id);
+    return json({ id, number: ticketNumber(id), canRedeem: !!sub && sub.ticket_credits > 0, price: { cents: price.cents, label: money(price.cents), followUp: price.followUp } });
   }
 
   const m = path.match(/^tickets\/(\d+)\/(redeem|nudge|start-review|respond|rate)$/);
@@ -423,6 +499,38 @@ export async function POST(req: Request, ctx: Ctx) {
     const ids = Array.isArray(body.ids) ? body.ids.map(String).slice(0, 80) : [];
     saveMemberRestrictions(user.id, ids, String(body.other ?? ""), String(body.notes ?? ""));
     return json({ ok: true, restrictions: restrictionsSummary(getRestrictions(user.id)) });
+  }
+
+  if (path === "support/plan") {
+    if (user.role !== "member") return json({ error: "Members only." }, 403);
+    if (!hasSupportPack(user.id)) return json({ error: "The Support Pack comes with NutriGoal Membership." }, 403);
+    const r = saveSupportPlan(user.id, String(body.focus ?? ""), String(body.goal ?? ""));
+    return "error" in r ? json({ error: r.error }, 400) : json({ ok: true });
+  }
+
+  if (path === "support/requests") {
+    if (user.role !== "member") return json({ error: "Members only." }, 403);
+    const r = createMiniRequest(user, {
+      body: String(body.body ?? ""),
+      ticketId: Number(body.ticketId) || null,
+      stepIndex: typeof body.stepIndex === "number" ? body.stepIndex : null,
+    });
+    return "error" in r ? json({ error: r.error }, 400) : json(r);
+  }
+
+  const ts = path.match(/^tickets\/(\d+)\/steps\/(\d+)$/);
+  if (ts) {
+    if (user.role !== "member") return json({ error: "Members only." }, 403);
+    if (!toggleStep(user.id, Number(ts[1]), Number(ts[2]))) return json({ error: "Step not found." }, 404);
+    return json({ ok: true, done: [...stepProgress(Number(ts[1]))] });
+  }
+
+  const mr = path.match(/^mini-requests\/([\w-]+)\/(reply|escalate|review)$/);
+  if (mr) {
+    if (user.role !== "clinician") return json({ error: "Clinicians only." }, 403);
+    const r =
+      mr[2] === "reply" ? replyToMiniRequest(user, mr[1], String(body.body ?? "")) : mr[2] === "escalate" ? escalateMiniRequest(user, mr[1], String(body.note ?? "")) : reviewMiniRequest(user, mr[1]);
+    return "error" in r ? json({ error: r.error }, 400) : json({ ok: true });
   }
 
   if (path === "weigh-ins") {

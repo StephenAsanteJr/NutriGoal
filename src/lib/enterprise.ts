@@ -44,7 +44,7 @@ export const TIERS: Tier[] = [
     plansPerYear: 4, // one plan in the 90 days
     termMonths: 3,
     report: "One de-identified wellness report at day 90",
-    features: ["Up to 100 members for 90 days", "1 clinician plan per member", "Daily Support Pack", "Invite link and code", "Fee credited toward a first-year contract"],
+    features: ["Up to 100 members for 90 days", "1 clinician plan per member", "Support Pack counseling", "Invite link and code", "Fee credited toward a first-year contract"],
   },
   {
     id: "team",
@@ -57,7 +57,7 @@ export const TIERS: Tier[] = [
     plansPerYear: 4,
     termMonths: null,
     report: "Quarterly de-identified wellness report",
-    features: ["1 clinician plan per member each quarter", "Daily Support Pack and marketplace access", "Live wellness dashboard (groups of 5+)", "Email support"],
+    features: ["1 clinician plan per member each quarter", "Support Pack counseling and marketplace access", "Live wellness dashboard (groups of 5+)", "Email support"],
   },
   {
     id: "growth",
@@ -129,7 +129,7 @@ export function costRundown(input: CostInputs) {
   const renewal = pilot ? null : membership + platform + extras; // year 2 onward, no implementation
 
   // What the same people would pay on their own: an annual membership each (one plan a month,
-  // Daily Support Pack), plus any extra plans at the member price.
+  // Support Pack), plus any extra plans at the member price.
   const retail = Math.round(seats * PRICES.subscriptionYearly * (months / 12) + extraPlans * PRICES.extraTicketMember);
 
   // NutriGoal's side: clinicians are paid per signed plan.

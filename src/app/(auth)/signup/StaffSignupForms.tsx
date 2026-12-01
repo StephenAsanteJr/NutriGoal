@@ -6,6 +6,7 @@ import { INDUSTRIES } from "@/lib/enterprise";
 import { GOAL_TYPES } from "@/lib/domain";
 import { Alert, Field } from "@/components/ui";
 import { DemographicsFields } from "@/components/DemographicsFields";
+import { ExpertAreaChecks } from "@/app/staff/profile/ExpertiseForm";
 
 function Common({ fe }: { fe: Record<string, string> }) {
   return (
@@ -166,6 +167,7 @@ export function ClinicianSignupForm() {
       <Field label={profession === "CNS" || profession === "NUT" ? "NPI (if you have one)" : "NPI"} name="npi" error={fe.npi} hint="Required for physicians and registered dietitians.">
         <input id="npi" name="npi" inputMode="numeric" maxLength={10} className="input" value={npi} onChange={(e) => setNpi(e.target.value.replace(/\D/g, ""))} aria-invalid={!!fe.npi} />
       </Field>
+      <ExpertAreaChecks />
       <fieldset>
         <legend className="label">Goals you&apos;d like to take</legend>
         <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">

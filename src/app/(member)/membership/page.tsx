@@ -5,6 +5,7 @@ import { db } from "@/lib/db";
 import { getActiveSubscription, getProfile, getSettings, listWeighIns, toBuildInput } from "@/lib/data";
 import { computeBuild, formatHeight, formatWeight, kgToLb } from "@/lib/biometrics";
 import { MEMBERSHIP, PRICES, energy, money } from "@/lib/domain";
+import { usageFor } from "@/lib/support";
 import { Alert, PageHeader, shortDate } from "@/components/ui";
 import { BuildPanel, lookFrom, memberCode } from "@/components/BuildPanel";
 import { ProgressChart } from "@/components/ProgressChart";
@@ -47,7 +48,7 @@ export default async function MembershipPage(props: PageProps<"/membership">) {
     <div className="space-y-6">
       <PageHeader eyebrow="Membership" title={sub ? "Your NutriGoal Membership" : "Membership"}>
         {sub
-          ? `${sub.plan === "yearly" ? "Annual" : "Monthly"} plan · ${MEMBERSHIP.ticketsPerMonth} goal ticket a month, the Daily Support Pack and member pricing.`
+          ? `${sub.plan === "yearly" ? "Annual" : "Monthly"} plan · ${MEMBERSHIP.ticketsPerMonth} goal ticket a month, the Support Pack and member pricing.`
           : `${money(PRICES.subscriptionMonthly)} a month or ${money(PRICES.subscriptionYearly)} a year. Your build, progress and settings are here either way.`}
       </PageHeader>
       {sp.welcome && <Alert tone="good">Welcome aboard. Your membership is active and this month&apos;s ticket is ready to use.</Alert>}
@@ -194,6 +195,7 @@ function nearestRate(changeKg: number, weeks: number) {
 
 function Overview({ userId, name }: { userId: string; name: string }) {
   const sub = getActiveSubscription(userId);
+  const usage = usageFor(userId);
   const profile = getProfile(userId)!;
   const input = toBuildInput(profile)!;
   const build = computeBuild(input);
@@ -219,7 +221,7 @@ function Overview({ userId, name }: { userId: string; name: string }) {
             sub={`Next credit ${new Date(sub.credits_reset_at).toLocaleDateString("en-US", { month: "short", day: "numeric" })}`}
             action={sub.ticket_credits > 0 ? <Link href="/tickets/new" className="link text-sm">Use it now →</Link> : undefined}
           />
-          <Stat label="Daily Support Pack" value="Active" sub={`${s.nudges_enabled ? `${s.nudges_per_day} nudges a day` : "Nudges paused"} · quiet ${s.quiet_start}–${s.quiet_end}`} action={<Link href="/membership?tab=settings#settings-reminders" className="link text-sm">Adjust →</Link>} />
+          <Stat label="Support Pack" value={`${usage.remaining} of ${usage.limit} left`} sub={`Mini-requests this month · ${s.nudges_enabled ? `${s.nudges_per_day} nudges a day` : "nudges paused"}`} action={<Link href="/support" className="link text-sm">Ask your nutritionist →</Link>} />
         </div>
       ) : (
         <JoinPanel stripe={stripeEnabled()} />

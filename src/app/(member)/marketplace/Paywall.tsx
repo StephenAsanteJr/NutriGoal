@@ -7,7 +7,7 @@ export function Paywall() {
     ["Certified trainers within 5–10 miles", "Strength, mobility and beginner coaches near you, verified by NutriGoal."],
     ["The right tracking app for your goal", "Independent picks among MyFitnessPal, Cronometer, MacroFactor, FatSecret and Lose It!"],
     ["Top U.S. grocers and pharmacies", "Kroger, Walmart, Costco, CVS, Walgreens and more, plus verified partner offers."],
-    ["Add-ons", "Daily Support Pack, lab panels, coach bundles and plan-to-cart grocery lists."],
+    ["Add-ons", "The Support Pack, lab panels, coach bundles and plan-to-cart grocery lists."],
   ];
   return (
     <div className="space-y-8">

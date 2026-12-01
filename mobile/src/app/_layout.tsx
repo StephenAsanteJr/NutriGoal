@@ -42,6 +42,8 @@ export default function RootLayout() {
             <Stack.Screen name="assistant" options={{ title: "Ask NutriGoal" }} />
             <Stack.Screen name="avatar" options={{ title: "Edit avatar" }} />
             <Stack.Screen name="restrictions" options={{ title: "Dietary restrictions" }} />
+            <Stack.Screen name="support" options={{ title: "Support Pack" }} />
+            <Stack.Screen name="mini-requests" options={{ title: "Mini-requests" }} />
             <Stack.Screen name="legal" options={{ title: "Our terms", headerBackVisible: false, gestureEnabled: false, headerStyle: { backgroundColor: "#ffffff" }, headerTitleStyle: { color: "#000000" } }} />
             <Stack.Screen name="legal-docs" options={{ title: "Terms and policies", headerStyle: { backgroundColor: "#ffffff" }, headerTintColor: "#000000", headerTitleStyle: { color: "#000000" } }} />
             <Stack.Screen name="legal-doc/[id]" options={{ title: "Legal document" }} />

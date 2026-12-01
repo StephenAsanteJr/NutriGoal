@@ -277,7 +277,7 @@ function Toggle({ name, label, hint, defaultChecked }: { name: string; label: st
 
 function RemindersCard({ settings }: { settings: Settings }) {
   return (
-    <SectionForm id="reminders" title="Reminders & nudges" subtitle="Daily Support Pack nudges are timed to your meals and never sent during quiet hours.">
+    <SectionForm id="reminders" title="Reminders & nudges" subtitle="Support Pack nudges are timed to your meals and never sent during quiet hours.">
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <label className="text-xs font-bold">
           Weigh-in reminder

@@ -43,6 +43,8 @@ export type MemberHome = {
   } | null;
   look: Look;
   membership: { plan: string; credits: number } | null;
+  support?: { hasPack: boolean; setUp: boolean; remaining: number; limit: number };
+  ticketPrice?: { cents: number; label: string; followUp: boolean };
   marketplace: boolean;
   nutrition: { avgKcal: number | null; avgProtein: number | null; insights: string[] } | null;
   tickets: TicketSummary[];
@@ -53,7 +55,9 @@ export type ClinicianHome = {
   role: "clinician";
   name: string;
   credential: string | null;
+  physician?: boolean;
   unread: number;
+  miniRequests?: { open: number; needsPhysician: number };
   counts: { open: number; dueSoon: number; nudged: number; responded: number };
   queue: TicketSummary[];
   stats?: {
@@ -68,6 +72,7 @@ export type ManagerHome = {
   name: string;
   unread: number;
   kpis: { open: number; dueSoon: number; revenue30: string; members: number };
+  miniRequests?: { open: number; needsPhysician: number };
   clinicians: { id: string; name: string; credential: string; open: number; done: number }[];
   queue: TicketSummary[];
   dashboards?: {

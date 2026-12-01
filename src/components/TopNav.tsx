@@ -8,6 +8,7 @@ import { NavLinks } from "./NavLinks";
 const MEMBER_LINKS = [
   { href: "/dashboard", label: "My build" },
   { href: "/tickets", label: "Tickets" },
+  { href: "/support", label: "Support" },
   { href: "/marketplace", label: "Marketplace" },
   { href: "/data", label: "Data" },
   { href: "/membership", label: "Membership" },
@@ -17,12 +18,15 @@ const ROLE_LINKS: Record<"clinician" | "manager" | "org_manager", { href: string
   clinician: [
     { href: "/staff/dashboard", label: "My dashboard" },
     { href: "/staff", label: "My queue" },
+    { href: "/staff/support", label: "Mini-requests" },
     { href: "/staff/members", label: "Member builds" },
+    { href: "/staff/profile", label: "My expertise" },
   ],
   manager: [
     { href: "/staff/ops", label: "Ops" },
     { href: "/staff/finance", label: "Finance" },
     { href: "/staff", label: "Tickets" },
+    { href: "/staff/support", label: "Support" },
     { href: "/staff/members", label: "Builds" },
     { href: "/staff/team", label: "Clinicians" },
     { href: "/staff/organizations", label: "Orgs" },

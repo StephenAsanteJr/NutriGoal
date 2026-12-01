@@ -11,6 +11,7 @@ import { stripeEnabled } from "@/lib/stripe";
 import { Alert } from "@/components/ui";
 import { RestrictionsCard } from "@/components/RestrictionsCard";
 import { getRestrictions, restrictionsSummary } from "@/lib/restrictions";
+import { ticketPriceFor } from "@/lib/pricing";
 
 export const metadata: Metadata = { title: "New goal ticket" };
 
@@ -94,6 +95,7 @@ export default async function NewTicketPage(props: PageProps<"/tickets/new">) {
           <PaymentOptions
             stripe={stripeEnabled()}
             ticketId={draft.id}
+            ticketPrice={ticketPriceFor(user.id)}
             membership={sub ? { plan: sub.plan, credits: sub.ticket_credits, nextCredit: sub.credits_reset_at } : null}
           />
         </div>

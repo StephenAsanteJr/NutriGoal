@@ -1,11 +1,19 @@
 // Shared domain constants for NutriGoal. Safe to import from client and server.
 
 export const PRICES = {
-  ticketOneTime: 2999, // $29.99 single ticket
+  ticketOneTime: 2999, // $29.99: your first goal ticket each calendar month
+  ticketFollowUp: 1499, // another goal ticket in the same calendar month
   subscriptionMonthly: 3499, // $34.99 / month
   subscriptionYearly: 36000, // $360 / year
   extraTicketMember: 1499, // extra ticket for members once the monthly ticket is used
-  supportPack: 799, // Daily Support Pack, $7.99 / month (included in membership)
+  supportPack: 799, // Support Pack (ongoing counseling), $7.99 / month (included in membership)
+} as const;
+
+/** Support Pack: ongoing nutrition counseling between goal tickets (lib/support.ts). */
+export const SUPPORT_PACK = {
+  name: "Support Pack",
+  miniRequestsPerMonth: 4,
+  replyHours: 24,
 } as const;
 
 /** What NutriGoal pays a clinician per signed response ticket (gross, before taxes), by clinician type. */

@@ -11,6 +11,7 @@ import { RateResponse } from "@/components/RateResponse";
 import { Alert, StatusPill, shortDate, timeAgo } from "@/components/ui";
 import { RestrictionsCard } from "@/components/RestrictionsCard";
 import { getRestrictions, restrictionsSummary } from "@/lib/restrictions";
+import { hasSupportPack, stepProgress } from "@/lib/support";
 
 export const metadata: Metadata = { title: "Ticket" };
 
@@ -43,7 +44,7 @@ export default async function TicketPage(props: PageProps<"/tickets/[id]">) {
       <Link href="/tickets" className="btn-ghost -ml-3">← All tickets</Link>
       {sp.submitted && (
         <Alert tone="good">
-          <strong>Ticket submitted.</strong> {sp.member ? "Welcome to NutriGoal Membership — your Daily Support Pack is active. " : ""}
+          <strong>Ticket submitted.</strong> {sp.member ? "Welcome to NutriGoal Membership — your Support Pack is active. " : ""}
           {ticket.clinician_name} will send your response ticket by {ticket.due_at ? shortDate(ticket.due_at) : "within 48 hours"}.
         </Alert>
       )}
@@ -84,6 +85,7 @@ export default async function TicketPage(props: PageProps<"/tickets/[id]">) {
           aiAssist={response.ai_assist}
           respondedAt={response.created_at}
           foods={response.foods}
+          progress={{ done: [...stepProgress(ticket.id)], supportPack: hasSupportPack(user.id) }}
         />
       ) : null}
       {response ? (

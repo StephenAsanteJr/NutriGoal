@@ -4,6 +4,8 @@ import { planScript } from "@/lib/voice-text";
 import { ListenButton } from "./Voice";
 import { ClinicianFoodsList } from "./FoodGuide";
 import type { ClinicianFoods } from "@/lib/foods";
+import Link from "next/link";
+import { toggleStepAction } from "@/actions/support";
 
 type Props = {
   ticketId: number;
@@ -16,6 +18,8 @@ type Props = {
   aiAssist: "none" | "wording";
   respondedAt: string;
   foods?: ClinicianFoods | null;
+  /** Member view: tick off steps and ask the nutritionist about one (Support Pack). */
+  progress?: { done: number[]; supportPack: boolean };
 };
 
 /** The response ticket pushed back to the member. */
@@ -47,14 +51,31 @@ export function ResponseTicket(p: Props) {
       </section>
 
       <section className="px-6 py-5">
-        <div className="eyebrow mb-4">Your action steps</div>
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+          <div className="eyebrow !mb-0">Your action steps</div>
+          {p.progress && <span className="text-xs font-bold text-slate">{p.progress.done.length} of {p.steps.length} done</span>}
+        </div>
         <ol className="space-y-0">
           {p.steps.map((s, i) => (
             <li key={i} className="grid grid-cols-[40px_1fr_auto] items-start gap-4 border-b border-line py-4 last:border-b-0">
               <span className="flex h-8 w-8 items-center justify-center rounded-full bg-ink text-sm font-bold text-white">{i + 1}</span>
               <div>
-                <div className="font-bold text-ink">{s.title}</div>
+                <div className={`font-bold ${p.progress?.done.includes(i) ? "text-muted line-through" : "text-ink"}`}>{s.title}</div>
                 <p className="mt-0.5 text-sm text-slate">{s.detail}</p>
+                {p.progress && (
+                  <div className="mt-2 flex flex-wrap items-center gap-3 text-xs">
+                    <form action={toggleStepAction}>
+                      <input type="hidden" name="ticket_id" value={p.ticketId} />
+                      <input type="hidden" name="step_index" value={i} />
+                      <button className={`rounded-full border px-2.5 py-1 font-bold ${p.progress.done.includes(i) ? "border-bcg-deep bg-bcg-tint text-bcg-deep" : "border-line text-slate hover:border-ink"}`}>
+                        {p.progress.done.includes(i) ? "✓ Done" : "Mark done"}
+                      </button>
+                    </form>
+                    <Link href={p.progress.supportPack ? `/support?ticket=${p.ticketId}&step=${i}#ask` : "/support"} className="link">
+                      {p.progress.supportPack ? "Ask your nutritionist about this step" : "Questions about this step? Get the Support Pack"}
+                    </Link>
+                  </div>
+                )}
               </div>
               <span className="pill whitespace-nowrap bg-bain-tint text-bain">
                 <svg viewBox="0 0 16 16" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden>

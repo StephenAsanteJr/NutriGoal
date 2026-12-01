@@ -9,7 +9,7 @@ import { getActiveSubscription, getAddon, notify } from "./data";
 import { routeTicket } from "./routing";
 import { ticketNumber } from "./domain";
 
-export type PurchaseKind = "ticket" | "ticket_member_extra" | "subscription_monthly" | "subscription_yearly" | "addon";
+export type PurchaseKind = "ticket" | "ticket_follow_up" | "ticket_member_extra" | "subscription_monthly" | "subscription_yearly" | "addon";
 
 /** Mark a draft ticket paid and route it to a clinician. No-op if it was already submitted. */
 export function submitPaidTicket(userId: string, ticketId: number, method: string) {
@@ -48,9 +48,9 @@ export function startMembership(opts: { userId: string; plan: "monthly" | "yearl
        VALUES (?, ?, ?, 'active', ?, ?, ?, ?, ?)`,
     )
     .run(newId(), opts.userId, opts.plan, opts.priceCents, now.toISOString(), renews.toISOString(), usesCredit ? 0 : 1, creditsReset.toISOString());
-  // Membership includes the Daily Support Pack.
+  // Membership includes the Support Pack (ongoing counseling, lib/support.ts).
   db().prepare("INSERT OR IGNORE INTO user_addons (user_id, addon_id, unlocked_at) VALUES (?, 'support_pack', ?)").run(opts.userId, nowIso());
-  notify(opts.userId, "Welcome to NutriGoal Membership", `Your ${opts.plan} plan is active: 1 ticket a month plus the Daily Support Pack.`, "/membership");
+  notify(opts.userId, "Welcome to NutriGoal Membership", `Your ${opts.plan} plan is active: 1 ticket a month plus the Support Pack. Set it up to start sending mini-requests to your nutritionist.`, "/support");
   if (opts.ticketId) submitPaidTicket(opts.userId, opts.ticketId, "subscription");
   revalidatePath("/membership");
 }
@@ -68,6 +68,9 @@ export function fulfill(p: { userId: string; kind: PurchaseKind; amountCents: nu
   switch (p.kind) {
     case "ticket":
       submitPaidTicket(p.userId, p.ticketId!, "one_time");
+      break;
+    case "ticket_follow_up":
+      submitPaidTicket(p.userId, p.ticketId!, "follow_up");
       break;
     case "ticket_member_extra":
       submitPaidTicket(p.userId, p.ticketId!, "member_extra");

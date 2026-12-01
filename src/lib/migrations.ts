@@ -4,7 +4,7 @@ import type Database from "better-sqlite3";
 import { METROS } from "./geo-data";
 import { generateDemoHistory } from "./demo-history";
 import { referralCode } from "./referrals";
-import { SEED_DEMO } from "./seed";
+import { SEED_DEMO, SUPPORT_PACK_ADDON } from "./seed";
 
 type Migration = (conn: Database.Database) => void;
 
@@ -516,6 +516,62 @@ const migrations: Migration[] = [
       notes TEXT,
       updated_at TEXT NOT NULL
     )`);
+  },
+  // v17: the Support Pack becomes ongoing nutrition counseling. Members pick the need it's geared to
+  // and send up to 4 mini-requests a month to their nutritionist; a physician monitors anything
+  // significant or critical. Clinicians also list expertise areas used to match them with members.
+  (conn) => {
+    const cols = (conn.prepare("PRAGMA table_info(users)").all() as { name: string }[]).map((c) => c.name);
+    if (!cols.includes("expert_areas")) conn.exec("ALTER TABLE users ADD COLUMN expert_areas TEXT");
+    conn.exec(`
+      CREATE TABLE IF NOT EXISTS support_plans (
+        user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+        focus TEXT NOT NULL,
+        ongoing_goal TEXT,
+        nutritionist_id TEXT REFERENCES users(id),
+        physician_id TEXT REFERENCES users(id),
+        updated_at TEXT NOT NULL
+      );
+      CREATE TABLE IF NOT EXISTS mini_requests (
+        id TEXT PRIMARY KEY,
+        user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        period TEXT NOT NULL,
+        counted INTEGER NOT NULL DEFAULT 1,
+        body TEXT NOT NULL,
+        ticket_id INTEGER REFERENCES tickets(id) ON DELETE SET NULL,
+        step_index INTEGER,
+        step_title TEXT,
+        flag TEXT NOT NULL DEFAULT 'routine',
+        flag_reasons TEXT NOT NULL DEFAULT '[]',
+        nutritionist_id TEXT REFERENCES users(id),
+        physician_id TEXT REFERENCES users(id),
+        escalated_at TEXT,
+        escalated_by TEXT,
+        escalation_note TEXT,
+        physician_reviewed_at TEXT,
+        physician_reviewed_by TEXT,
+        answered_at TEXT,
+        created_at TEXT NOT NULL
+      );
+      CREATE INDEX IF NOT EXISTS idx_mini_requests_user ON mini_requests(user_id, period);
+      CREATE INDEX IF NOT EXISTS idx_mini_requests_nutritionist ON mini_requests(nutritionist_id, answered_at);
+      CREATE TABLE IF NOT EXISTS mini_request_replies (
+        id TEXT PRIMARY KEY,
+        request_id TEXT NOT NULL REFERENCES mini_requests(id) ON DELETE CASCADE,
+        author_id TEXT NOT NULL REFERENCES users(id),
+        author_role TEXT NOT NULL,
+        body TEXT NOT NULL,
+        created_at TEXT NOT NULL
+      );
+      CREATE INDEX IF NOT EXISTS idx_mini_request_replies ON mini_request_replies(request_id);
+      CREATE TABLE IF NOT EXISTS plan_step_progress (
+        ticket_id INTEGER NOT NULL REFERENCES tickets(id) ON DELETE CASCADE,
+        step_index INTEGER NOT NULL,
+        done_at TEXT NOT NULL,
+        PRIMARY KEY (ticket_id, step_index)
+      );
+    `);
+    conn.prepare("UPDATE addons SET name = ?, description = ? WHERE id = 'support_pack'").run(SUPPORT_PACK_ADDON.name, SUPPORT_PACK_ADDON.description);
   },
 ];
 

@@ -78,7 +78,15 @@ function Member({ d, go, web }: { d: MemberHome; go: Go; web: (next: string) => 
 
       <SectionLabel>Jump in</SectionLabel>
       <RowGroup>
-        <Row icon="add-circle" tone="green" title="New goal ticket" subtitle={included ? "1 ticket included with your membership" : "$29.99 one-time, or join for $34.99/mo"} subtitleTone={included ? "green" : "muted"} onPress={() => go("/new-ticket")} />
+        <Row icon="add-circle" tone="green" title="New goal ticket" subtitle={included ? "1 ticket included with your membership" : d.ticketPrice?.followUp ? `${d.ticketPrice.label} for another ticket this month` : "$29.99 for your first ticket this month"} subtitleTone={included ? "green" : "muted"} onPress={() => go("/new-ticket")} />
+        <Row
+          icon="chatbox-ellipses"
+          tone="green"
+          title="Support Pack"
+          subtitle={!d.support?.hasPack ? "Ongoing counseling with your own nutritionist" : !d.support.setUp ? "Set it up to start sending mini-requests" : `${d.support.remaining} of ${d.support.limit} mini-requests left this month`}
+          subtitleTone={d.support?.hasPack ? "green" : "muted"}
+          onPress={() => go("/support")}
+        />
         <Row icon="document-text" tone="red" title="My tickets" subtitle={openCount ? `${openCount} in progress` : ready ? "Plan ready to read" : "Your plans live here"} subtitleTone={!openCount && ready ? "green" : "muted"} badge={openCount || null} badgeTone="ink" onPress={() => go("/tickets")} />
         <Row icon="body" tone="green" title="My build" subtitle={b ? `${w(b.weightKg)} → ${w(b.goalWeightKg)} ${unit} · ${b.weeks} weeks` : "Today vs. your goal"} onPress={() => go("/build")} />
         {d.foodGuide && (
@@ -133,6 +141,15 @@ function Clinician({ d, go, web }: { d: ClinicianHome; go: Go; web: (next: strin
       <SectionLabel>Jump in</SectionLabel>
       <RowGroup>
         <Row icon="file-tray-full" tone="green" title="My queue" subtitle={d.counts.open ? `${d.counts.open} waiting for your response` : "Nothing waiting"} badge={d.counts.open || null} badgeTone="ink" onPress={() => go("/tickets")} />
+        <Row
+          icon="chatbox-ellipses"
+          tone={d.physician && d.miniRequests?.needsPhysician ? "red" : "green"}
+          title="Support Pack mini-requests"
+          subtitle={d.physician ? (d.miniRequests?.needsPhysician ? `${d.miniRequests.needsPhysician} flagged for a physician` : "Nothing flagged") : d.miniRequests?.open ? `${d.miniRequests.open} waiting for a reply` : "All answered"}
+          subtitleTone={d.physician && d.miniRequests?.needsPhysician ? "red" : "muted"}
+          badge={(d.physician ? d.miniRequests?.needsPhysician : d.miniRequests?.open) || null}
+          onPress={() => go("/mini-requests")}
+        />
         <Row icon="time" tone="red" title="Due within 12 hours" subtitle={d.counts.dueSoon ? "Keep the 48-hour promise" : "Nothing urgent"} subtitleTone={d.counts.dueSoon ? "red" : "muted"} badge={d.counts.dueSoon || null} onPress={() => go("/tickets")} />
         <Row icon="flag" tone="red" title="Nudged" subtitle="Members or managers asking for a look" badge={d.counts.nudged || null} onPress={() => go("/tickets")} />
         <Row icon="checkmark-circle" tone="green" title="Responded" subtitle="Plans you've written and signed" value={String(d.counts.responded)} />
@@ -179,6 +196,7 @@ function Manager({ d, go, web }: { d: ManagerHome; go: Go; web: (next: string) =
       <SectionLabel>Jump in</SectionLabel>
       <RowGroup>
         <Row icon="clipboard" tone="red" title="Open tickets" subtitle="Routing, reassignments and nudges" badge={d.kpis.open || null} badgeTone="ink" onPress={() => go("/tickets")} />
+        <Row icon="chatbox-ellipses" tone="green" title="Support Pack mini-requests" subtitle={`${d.miniRequests?.open ?? 0} waiting · ${d.miniRequests?.needsPhysician ?? 0} flagged for a physician`} badge={d.miniRequests?.needsPhysician || null} onPress={() => go("/mini-requests")} />
         <Row icon="time" tone="red" title="Due within 12 hours" subtitle={d.kpis.dueSoon ? "At risk of missing 48 hours" : "Nothing at risk"} subtitleTone={d.kpis.dueSoon ? "red" : "muted"} badge={d.kpis.dueSoon || null} onPress={() => go("/tickets")} />
         <Row icon="people" tone="red" title="Clinicians" subtitle={`${d.clinicians.length} on the roster · load and approvals`} onPress={() => go("/team")} />
         <Row icon="trending-up" tone="green" title="Revenue, last 30 days" value={d.kpis.revenue30} />

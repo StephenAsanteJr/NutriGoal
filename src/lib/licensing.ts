@@ -34,6 +34,16 @@ const STATES: Record<string, string> = {
 };
 export const isState = (s: string) => s in STATES;
 
+/** "MI", "mi" or "Michigan" → "MI"; anything else → null. */
+export function stateCode(text: string | null | undefined) {
+  const t = (text ?? "").trim();
+  if (!t) return null;
+  if (t.toUpperCase() in STATES) return t.toUpperCase();
+  return Object.entries(STATES).find(([, name]) => name.toLowerCase() === t.toLowerCase())?.[0] ?? null;
+}
+
+export const STATE_OPTIONS = Object.entries(STATES).map(([code, name]) => ({ code, name })).sort((a, b) => a.name.localeCompare(b.name));
+
 /** NPI check digit (Luhn over "80840" + the first 9 digits). Catches typos before we call the registry. */
 export function validNpi(npi: string) {
   if (!/^\d{10}$/.test(npi)) return false;

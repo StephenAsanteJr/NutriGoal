@@ -9,6 +9,7 @@ import { requireMember } from "@/lib/auth";
 import { getActiveSubscription } from "@/lib/data";
 import { cardFromForm, charge } from "@/lib/payments";
 import { GOAL_TYPES, PRICES, money, ticketNumber } from "@/lib/domain";
+import { ticketPriceFor } from "@/lib/pricing";
 
 export type TicketFormState = { error?: string; fieldErrors?: Record<string, string> } | undefined;
 export type PayState = { error?: string } | undefined;
@@ -92,15 +93,16 @@ async function takePayment(
   redirect(nextUrlAfter(p, res.paymentId));
 }
 
-/** Option 1: one-time ticket (PRICES.ticketOneTime). */
+/** Option 1: pay for this ticket: $29.99 for the first ticket this month, the follow-up price after that. */
 export async function payTicketOnce(_: PayState, fd: FormData): Promise<PayState> {
   const user = await requireMember();
   const ticketId = Number(fd.get("ticket_id"));
   if (!loadDraft(user.id, ticketId)) return { error: "This ticket was already submitted or can't be found." };
+  const price = ticketPriceFor(user.id);
   return takePayment(user, fd, {
-    kind: "ticket",
-    amountCents: PRICES.ticketOneTime,
-    description: `NutriGoal goal ticket ${ticketNumber(ticketId)}`,
+    kind: price.followUp ? "ticket_follow_up" : "ticket",
+    amountCents: price.cents,
+    description: `NutriGoal goal ticket ${ticketNumber(ticketId)}${price.followUp ? " (another ticket this month)" : ""}`,
     ticketId,
     cancelPath: `/tickets/new?draft=${ticketId}&canceled=1`,
   });

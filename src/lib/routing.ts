@@ -1,13 +1,17 @@
 import "server-only";
 // Plain if-then routing rules (no AI reads, scores or answers a ticket).
 // Goal group = medication stage × goal type. The group decides whether a
-// physician (MD) or dietitian (RD) takes the ticket; then the clinician with
-// a matching specialty and the shortest open queue is picked.
+// physician (MD) or dietitian (RD) takes the ticket; then clinicians of that type
+// are matched on the criteria in lib/expert-match.ts (expertise for the goal, the
+// member's Support Pack focus and dietary restrictions, language, state license),
+// with the member's own Support Pack nutritionist preferred and the shortest
+// open queue breaking ties.
 
 import { db, nowIso } from "./db";
 import { computeBuild } from "./biometrics";
 import { getProfile, listClinicians, notify, toBuildInput } from "./data";
 import { goalLabel, MEMBERSHIP, ticketNumber } from "./domain";
+import { activeClinicianProfiles, memberNeeds, scoreClinician } from "./expert-match";
 
 const MD_STAGES = new Set(["starting", "on_glp1", "coming_off"]);
 const MD_GOALS = new Set(["glp1_side_effects", "blood_sugar"]);
@@ -39,23 +43,26 @@ export function routeTicket(ticketId: number) {
   }
 
   const clinicians = listClinicians();
-  const specialtyOf = (s: string | null) => (s ? (JSON.parse(s) as string[]) : []);
-  const byQueue = <T extends { open_count: number; name: string }>(a: T, b: T) =>
-    a.open_count - b.open_count || a.name.localeCompare(b.name);
+  const profiles = new Map(activeClinicianProfiles().map((p) => [p.id, p]));
+  const needs = memberNeeds(ticket.user_id, { goalType: ticket.goal_type });
+  const ownNutritionist = (conn.prepare("SELECT nutritionist_id FROM support_plans WHERE user_id = ?").get(ticket.user_id) as { nutritionist_id: string | null } | undefined)?.nutritionist_id ?? null;
 
-  let pool = clinicians.filter(
-    (c) => c.clinician_type === needType && specialtyOf(c.specialties).includes(ticket.goal_type),
-  );
-  if (pool.length) reasons.push(`Specialty match: ${goalLabel(ticket.goal_type).toLowerCase()}`);
-  if (!pool.length) {
-    pool = clinicians.filter((c) => c.clinician_type === needType);
-    if (pool.length) reasons.push("No specialty match; any clinician of that type");
-  }
+  let pool = clinicians.filter((c) => c.clinician_type === needType);
   if (!pool.length) {
     pool = clinicians;
     reasons.push("Fallback: any available clinician");
   }
-  const chosen = [...pool].sort(byQueue)[0];
+  const ranked = pool
+    .map((c) => {
+      const s = scoreClinician(profiles.get(c.id)!, needs);
+      const continuity = c.id === ownNutritionist ? 4 : 0;
+      return { c, score: s.score + continuity, reasons: continuity ? ["Member's Support Pack nutritionist", ...s.reasons] : s.reasons };
+    })
+    .sort((a, b) => b.score - a.score || a.c.open_count - b.c.open_count || a.c.name.localeCompare(b.c.name));
+  const best = ranked[0];
+  if (best?.reasons.length) reasons.push(`Match for ${goalLabel(ticket.goal_type).toLowerCase()}: ${best.reasons.join("; ")}`);
+  else if (best) reasons.push("No expertise match; any clinician of that type");
+  const chosen = best?.c;
   const now = new Date();
   const existingDue = (conn.prepare("SELECT due_at FROM tickets WHERE id = ?").get(ticketId) as { due_at: string | null } | undefined)?.due_at;
   const due = existingDue ? new Date(existingDue) : new Date(now.getTime() + MEMBERSHIP.responseSlaHours * 3600_000);

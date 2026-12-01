@@ -15,6 +15,7 @@ import { createOrganization, getOrgByCode } from "@/lib/org-wellness";
 import { parseDemographics, saveDemographics } from "@/lib/demographics";
 import { recordAcceptance, requiredFor } from "@/lib/legal-accept";
 import { MANAGEMENT_DENIED, isManagementEmail, managementBlocked } from "@/lib/management-access";
+import { EXPERT_AREAS } from "@/lib/expert-match-options";
 
 export type FormState = { error?: string; fieldErrors?: Record<string, string> } | undefined;
 
@@ -145,6 +146,7 @@ export async function signupClinician(_: FormState, fd: FormData): Promise<FormS
   const d = parsed.data;
   if (db().prepare("SELECT 1 FROM users WHERE email = ?").get(d.email)) return { fieldErrors: { email: "An account with this email already exists. Sign in instead." } };
   const specialties = fd.getAll("specialties").map(String).filter((s) => GOAL_TYPES.some((g) => g.id === s));
+  const areas = fd.getAll("areas").map(String).filter((a) => EXPERT_AREAS.some((x) => x.id === a));
   const p = PROFESSION[d.clinician_type];
   const id = newId();
   db()
@@ -155,6 +157,7 @@ export async function signupClinician(_: FormState, fd: FormData): Promise<FormS
     .run(id, d.email, await bcrypt.hash(d.password, 10), d.name, p.type, p.credential, JSON.stringify(specialties.length ? specialties : ["fat_loss", "protein"]),
       JSON.stringify({ profession: d.clinician_type, license: d.license_number, state: d.license_state, npi: d.npi || null }), nowIso(), referralCode(d.name));
   saveDemographics(id, about.value);
+  if (areas.length) db().prepare("UPDATE users SET expert_areas = ? WHERE id = ?").run(JSON.stringify(areas), id);
   recordAcceptance(id, requiredFor("clinician"), "signup");
   // Pull the applicant's NPI Registry record and check it against what they entered.
   const verification = await verifyLicense({ profession: d.clinician_type, name: d.name, license: d.license_number, state: d.license_state, npi: d.npi || null });

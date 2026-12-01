@@ -107,7 +107,7 @@ export function TicketForm({ draft, onGlp1, voice = true }: { draft: Draft | nul
         </section>
 
         <div className="flex items-center justify-end gap-4">
-          <p className="text-xs text-muted">Next you&apos;ll choose a one-time ticket or membership.</p>
+          <p className="text-xs text-muted">Next you&apos;ll choose to pay for this ticket or join the membership.</p>
           <button className="btn-primary !px-8 !py-3" disabled={pending}>
             {pending ? "Saving…" : "Continue to submit →"}
           </button>

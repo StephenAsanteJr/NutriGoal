@@ -35,10 +35,10 @@ export default function Marketplace() {
       <Screen tab>
         <Title>Marketplace</Title>
         <Body muted>Trainers within 5–10 miles, tracking-app picks, grocers, pharmacies and add-ons open with your first goal ticket or a membership.</Body>
-        <HighlightCard icon="lock-open" kicker="Unlock the marketplace" title="Send a goal ticket" subtitle="$29.99 one-time, and the marketplace opens with it" action="Start" onPress={() => router.push("/new-ticket")} />
+        <HighlightCard icon="lock-open" kicker="Unlock the marketplace" title="Send a goal ticket" subtitle="$29.99 for your first ticket this month, and the marketplace opens with it" action="Start" onPress={() => router.push("/new-ticket")} />
         <SectionLabel>Or</SectionLabel>
         <RowGroup>
-          <Row icon="ribbon" tone="green" title="Become a member" subtitle="$34.99/mo or $360/yr, one ticket every month" onPress={() => web("/membership")} />
+          <Row icon="ribbon" tone="green" title="Become a member" subtitle="$34.99/mo or $360/yr: a ticket every month plus the Support Pack" onPress={() => web("/membership")} />
         </RowGroup>
       </Screen>
     );

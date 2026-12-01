@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { View } from "react-native";
+import { Pressable, View } from "react-native";
 import { Text } from "@/components/AppText";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useData } from "@/lib/useData";
@@ -22,6 +22,7 @@ type D = {
   response: { recommendation: string; steps: { title: string; detail: string; timeframe: string }[]; clinician: string; aiAssist: string; foods?: ClinicianFoods | null; rating?: number | null; ratingComment?: string | null; at: string } | null;
   canRespond: boolean;
   restrictions?: RestrictionsView;
+  progress?: { done: number[]; supportPack: boolean } | null;
 };
 
 function Chip({ label, forced, note }: { label: string; forced: boolean; note?: string }) {
@@ -80,6 +81,15 @@ export default function TicketDetail() {
   if (loading && !data) return <Loading />;
   if (!data) return <Screen><ErrorText>{error}</ErrorText></Screen>;
   const t = data.ticket;
+  const progress = data.progress;
+  const toggleStep = async (i: number) => {
+    try {
+      await call(`tickets/${t.id}/steps/${i}`, {});
+      reload();
+    } catch (e) {
+      setMsg(e instanceof Error ? e.message : "Couldn't update the step.");
+    }
+  };
   const nudge = async () => {
     try {
       const r = await call<{ message: string }>(`tickets/${t.id}/nudge`, {});
@@ -110,9 +120,19 @@ export default function TicketDetail() {
                   <Text style={{ color: C.white, fontWeight: "800" }}>{i + 1}</Text>
                 </View>
                 <View style={{ flex: 1 }}>
-                  <Text style={{ fontWeight: "800", color: C.ink }}>{s.title}</Text>
+                  <Text style={{ fontWeight: "800", color: progress?.done.includes(i) ? C.muted : C.ink, textDecorationLine: progress?.done.includes(i) ? "line-through" : "none" }}>{s.title}</Text>
                   <Text style={{ color: C.slate, marginTop: 2 }}>{s.detail}</Text>
                   <Text style={{ color: C.red, fontWeight: "700", marginTop: 4, fontSize: 12 }}>⏱ {s.timeframe}</Text>
+                  {role === "member" && progress && (
+                    <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 12, marginTop: 8 }}>
+                      <Pressable onPress={() => toggleStep(i)} accessibilityRole="checkbox" accessibilityState={{ checked: progress.done.includes(i) }} style={{ borderRadius: 999, borderWidth: 1, borderColor: progress.done.includes(i) ? C.greenDeep : C.line, backgroundColor: progress.done.includes(i) ? C.greenTint : C.white, paddingHorizontal: 10, paddingVertical: 4 }}>
+                        <Text style={{ color: progress.done.includes(i) ? C.greenDeep : C.slate, fontWeight: "800", fontSize: 12 }}>{progress.done.includes(i) ? "✓ Done" : "Mark done"}</Text>
+                      </Pressable>
+                      <Text onPress={() => router.push(progress.supportPack ? `/support?ticket=${t.id}&step=${i}` : "/support")} style={{ color: C.greenDeep, fontWeight: "800", fontSize: 12 }}>
+                        {progress.supportPack ? "Ask about this step ›" : "Questions? Support Pack ›"}
+                      </Text>
+                    </View>
+                  )}
                 </View>
               </View>
             ))}

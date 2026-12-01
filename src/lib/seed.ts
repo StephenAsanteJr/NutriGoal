@@ -6,9 +6,16 @@ import bcrypt from "bcryptjs";
 
 export const SEED_DEMO = process.env.NUTRIGOAL_SEED_DEMO === "1";
 
+/** The Support Pack: ongoing nutrition counseling, included with membership (see lib/support.ts). */
+export const SUPPORT_PACK_ADDON = {
+  name: "Support Pack",
+  description:
+    "Ongoing nutrition counseling geared to your need (diabetes, kidney health, weight, GLP-1 and more): up to 4 mini-requests a month to your nutritionist, a physician watching for anything significant, plus meal-timed nudges and grocery lists.",
+};
+
 /** NutriGoal's own products (no partner involved). Present on every database, including a fresh one. */
 const CORE_ADDONS = [
-  { id: "support_pack", name: "Daily Support Pack", description: "3–4 meal-timed nudges a day, a 4-week program for your goal group, weekly progress notes and grocery lists from your plan. Quiet hours 9 pm–8 am.", price_cents: 799, interval: "month", partner_id: null, included_with_membership: 1, sort: 1 },
+  { id: "support_pack", ...SUPPORT_PACK_ADDON, price_cents: 799, interval: "month", partner_id: null, included_with_membership: 1, sort: 1 },
   { id: "maintenance", name: "Maintenance Check-ins", description: "Clinician check-ins at 30, 60 and 90 days after you reach your goal, so the weight stays off.", price_cents: 2500, interval: "once", partner_id: null, included_with_membership: 0, sort: 5 },
 ];
 
@@ -250,7 +257,7 @@ export function seedIfEmpty(conn: Database.Database) {
     (id, name, description, price_cents, interval, partner_id, included_with_membership, sort)
     VALUES (@id, @name, @description, @price_cents, @interval, @partner_id, @included_with_membership, @sort)`);
   const addons = [
-    { id: "support_pack", name: "Daily Support Pack", description: "3–4 meal-timed nudges a day, a 4-week program for your goal group, weekly progress notes and grocery lists from your plan. Quiet hours 9 pm–8 am.", price_cents: 799, interval: "month", partner_id: null, included_with_membership: 1, sort: 1 },
+    { id: "support_pack", ...SUPPORT_PACK_ADDON, price_cents: 799, interval: "month", partner_id: null, included_with_membership: 1, sort: 1 },
     { id: "plan_to_cart", name: "Plan-to-Cart Grocery Lists", description: "Turns every response ticket into a FreshCart cart you can order in one tap.", price_cents: 499, interval: "month", partner_id: "p_freshcart", included_with_membership: 0, sort: 2 },
     { id: "coach_bundle", name: "Coach Check-in Bundle", description: "Four 30-minute sessions with Maya Chen, CSCS, synced to your clinician's plan.", price_cents: 7900, interval: "once", partner_id: "p_maya", included_with_membership: 0, sort: 3 },
     { id: "lab_panel", name: "Metabolic Lab Panel", description: "A1C, lipid panel and vitamin D at a QuickLab location; results flow into your build automatically.", price_cents: 4900, interval: "once", partner_id: "p_quicklab", included_with_membership: 0, sort: 4 },

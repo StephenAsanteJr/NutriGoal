@@ -10,6 +10,8 @@ import { getDemographics } from "@/lib/demographics";
 import { cuisineById } from "@/lib/cuisines";
 import { LicenseCheck } from "@/components/LicenseCheck";
 import { readVerification } from "@/lib/licensing";
+import { clinicianProfile } from "@/lib/expert-match";
+import { expertArea, languageLabel } from "@/lib/expert-match-options";
 
 export const metadata: Metadata = { title: "Clinicians" };
 
@@ -63,7 +65,8 @@ export default async function TeamPage() {
       </section>
       <PageHeader eyebrow="Roster" title="Clinicians">
         Physicians take tickets with GLP-1 stage + side-effect or blood-sugar goals, and any ticket with a high-risk lab flag. Dietitians take
-        the rest. Within a type, a matching specialty and the shortest queue wins.
+        the rest. Within a type, the best match on expertise, language and license state wins, then the shortest queue. Clinicians set their
+        expertise on their own &ldquo;My expertise&rdquo; page.
       </PageHeader>
       <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
         {clinicians.map((c) => (
@@ -81,11 +84,27 @@ export default async function TeamPage() {
               <span className={`pill ${c.clinician_type === "MD" ? "bg-ink text-white" : "bg-bcg-tint text-bcg-deep"}`}>{c.clinician_type === "MD" ? "Physician" : "Dietitian"}</span>
             </div>
             <p className="mt-4 text-sm text-slate">{c.bio}</p>
-            <div className="mt-4 flex flex-wrap gap-1.5">
-              {(JSON.parse(c.specialties ?? "[]") as string[]).map((s) => (
-                <span key={s} className="pill bg-mist text-slate">{goalLabel(s)}</span>
-              ))}
-            </div>
+            {(() => {
+              const m = clinicianProfile(c);
+              return (
+                <div className="mt-4 space-y-2">
+                  <div className="flex flex-wrap gap-1.5">
+                    {m.areas.map((a) => (
+                      <span key={a} className="pill bg-bcg-tint text-bcg-deep">{expertArea(a)?.label ?? a}</span>
+                    ))}
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {(JSON.parse(c.specialties ?? "[]") as string[]).map((s) => (
+                      <span key={s} className="pill bg-mist text-slate">{goalLabel(s)}</span>
+                    ))}
+                  </div>
+                  <p className="text-xs text-slate">
+                    {m.languages.map(languageLabel).join(", ")}
+                    {m.states.length ? ` · licensed in ${m.states.join(", ")}` : ""}
+                  </p>
+                </div>
+              );
+            })()}
             <div className="mt-4 flex gap-6 border-t border-line pt-4 text-sm">
               <span><strong>{c.open_count}</strong> open</span>
               <span><strong>{c.done_count}</strong> answered</span>

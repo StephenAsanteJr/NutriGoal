@@ -4,12 +4,13 @@ import { useActionState, useState } from "react";
 import { payExtraTicket, payTicketOnce, redeemIncludedTicket, subscribeAndSubmit, type PayState } from "@/actions/tickets";
 import { CardFields } from "@/components/CardFields";
 import { Alert } from "@/components/ui";
-import { MEMBERSHIP, PRICES, money } from "@/lib/domain";
+import { MEMBERSHIP, PRICES, SUPPORT_PACK, money } from "@/lib/domain";
 
 type Membership = { plan: "monthly" | "yearly"; credits: number; nextCredit: string } | null;
+type TicketPrice = { cents: number; followUp: boolean };
 
-/** Split view: option 1 (one-time ticket) on the left, option 2 (membership) on the right. */
-export function PaymentOptions({ ticketId, membership, stripe = false }: { ticketId: number; membership: Membership; stripe?: boolean }) {
+/** Split view: option 1 (pay for this ticket) on the left, option 2 (membership) on the right. */
+export function PaymentOptions({ ticketId, membership, ticketPrice, stripe = false }: { ticketId: number; membership: Membership; ticketPrice: TicketPrice; stripe?: boolean }) {
   const [open, setOpen] = useState<"one" | "member" | null>(null);
   return (
     <div className="relative grid grid-cols-1 gap-6 lg:grid-cols-2 lg:gap-0">
@@ -21,7 +22,7 @@ export function PaymentOptions({ ticketId, membership, stripe = false }: { ticke
         {membership ? (
           <MemberExtraOption ticketId={ticketId} open={open === "one"} onOpen={() => setOpen("one")} hasCredit={membership.credits > 0} stripe={stripe} />
         ) : (
-          <OneTimeOption ticketId={ticketId} open={open === "one"} onOpen={() => setOpen("one")} stripe={stripe} />
+          <OneTimeOption ticketId={ticketId} price={ticketPrice} open={open === "one"} onOpen={() => setOpen("one")} stripe={stripe} />
         )}
       </div>
       <div className="lg:pl-10">
@@ -65,14 +66,25 @@ function Bullets({ items }: { items: string[] }) {
   );
 }
 
-function OneTimeOption({ ticketId, open, onOpen, stripe }: { ticketId: number; open: boolean; onOpen: () => void; stripe: boolean }) {
+function OneTimeOption({ ticketId, price, open, onOpen, stripe }: { ticketId: number; price: TicketPrice; open: boolean; onOpen: () => void; stripe: boolean }) {
   const [state, action, pending] = useActionState<PayState, FormData>(payTicketOnce, undefined);
+  const amount = money(price.cents);
   return (
-    <OptionShell n="1" title="Submit this ticket" price={money(PRICES.ticketOneTime)} unit="one-time fee">
-      <Bullets items={["This one goal, answered in writing", "Matched physician or dietitian", `Response ticket within ${MEMBERSHIP.responseSlaHours} hours`, "No subscription, nothing recurring"]} />
+    <OptionShell n="1" title="Submit this ticket" price={amount} unit={price.followUp ? "another ticket this month" : "first ticket this month"}>
+      <Bullets
+        items={[
+          "This one goal, answered in writing",
+          "Matched physician or dietitian",
+          `Response ticket within ${MEMBERSHIP.responseSlaHours} hours`,
+          price.followUp
+            ? `You've already sent a ticket this month, so this one is ${amount} instead of ${money(PRICES.ticketOneTime)}`
+            : `Your first ticket each month is ${amount}; more that month are ${money(PRICES.ticketFollowUp)}`,
+          "No subscription, nothing recurring",
+        ]}
+      />
       {!open ? (
         <button type="button" className="btn-outline mt-7 w-full !py-3" onClick={onOpen}>
-          Pay {money(PRICES.ticketOneTime)} and submit
+          Pay {amount} and submit
         </button>
       ) : (
         <form action={action} className="mt-7 space-y-4 border-t border-line pt-6">
@@ -80,7 +92,7 @@ function OneTimeOption({ ticketId, open, onOpen, stripe }: { ticketId: number; o
           {state?.error && <Alert>{state.error}</Alert>}
           <CardFields idPrefix="one" stripe={stripe} />
           <button className="btn-primary w-full !py-3" disabled={pending}>
-            {pending ? (stripe ? "Opening Stripe…" : "Processing…") : stripe ? `Continue to secure checkout · ${money(PRICES.ticketOneTime)}` : `Pay ${money(PRICES.ticketOneTime)} and submit ticket`}
+            {pending ? (stripe ? "Opening Stripe…" : "Processing…") : stripe ? `Continue to secure checkout · ${amount}` : `Pay ${amount} and submit ticket`}
           </button>
         </form>
       )}
@@ -106,7 +118,8 @@ function MembershipOption({ ticketId, open, onOpen, stripe }: { ticketId: number
       <Bullets
         items={[
           `${MEMBERSHIP.ticketsPerMonth} goal ticket every month — this ticket uses this month's`,
-          `Daily Support Pack included (${money(PRICES.supportPack)}/mo value): meal-timed nudges, programs, grocery lists`,
+          `Support Pack included: up to ${SUPPORT_PACK.miniRequestsPerMonth} mini-requests a month to your nutritionist as you work through your plan, with a physician watching for anything significant`,
+          "Geared to your need: diabetes, kidney health, weight, GLP-1 and more",
           `Extra tickets at the member price of ${money(PRICES.extraTicketMember)}`,
           "Member offers from verified partners. Cancel any time.",
         ]}
@@ -163,7 +176,7 @@ function MemberExtraOption({ ticketId, open, onOpen, hasCredit, stripe }: { tick
       <Bullets
         items={[
           hasCredit ? "Keep your included ticket for later this month" : "Send this goal now instead of waiting",
-          `Members save ${money(PRICES.ticketOneTime - PRICES.extraTicketMember)} off the one-time price`,
+          `${money(PRICES.ticketOneTime - PRICES.extraTicketMember)} less than a first ticket of the month`,
           `Response ticket within ${MEMBERSHIP.responseSlaHours} hours`,
         ]}
       />
