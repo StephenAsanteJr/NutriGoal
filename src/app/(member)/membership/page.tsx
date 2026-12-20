@@ -221,7 +221,7 @@ function Overview({ userId, name }: { userId: string; name: string }) {
             sub={`Next credit ${new Date(sub.credits_reset_at).toLocaleDateString("en-US", { month: "short", day: "numeric" })}`}
             action={sub.ticket_credits > 0 ? <Link href="/tickets/new" className="link text-sm">Use it now →</Link> : undefined}
           />
-          <Stat label="Support Pack" value={`${usage.remaining} of ${usage.limit} left`} sub={`Mini-requests this month · ${s.nudges_enabled ? `${s.nudges_per_day} nudges a day` : "nudges paused"}`} action={<Link href="/support" className="link text-sm">Ask your nutritionist →</Link>} />
+          <Stat label="Support Pack" value={`${usage.remaining} of ${usage.limit} left`} sub={`Mini-requests this month · ${s.nudges_enabled ? `${s.nudges_per_day} nudges a day` : "nudges paused"}`} action={<Link href="/support" className="link text-sm">Ask your dietitian →</Link>} />
         </div>
       ) : (
         <JoinPanel stripe={stripeEnabled()} />

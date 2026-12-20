@@ -44,10 +44,10 @@ function NoPack({ d }: { d: Data }) {
   return (
     <Screen>
       <Text style={{ fontFamily: serif, fontSize: 26, color: C.ink }}>Ongoing nutrition counseling</Text>
-      <Body muted>Lasting change usually takes more than one plan. The Support Pack keeps a nutritionist with you between goal tickets.</Body>
+      <Body muted>Lasting change usually takes more than one plan. The Support Pack keeps a dietitian with you between goal tickets.</Body>
       <Card>
         {[
-          `Up to ${d.usage.limit} mini-requests a month to your own nutritionist`,
+          `Up to ${d.usage.limit} mini-requests a month to your own dietitian`,
           "Ask about any step of your plan as you work through it",
           "A physician watches for anything significant or critical",
           `Replies within ${d.replyHours} hours`,
@@ -86,7 +86,7 @@ function Setup({ d, onSaved, editing = false }: { d: Data; onSaved: () => void; 
       {!editing && (
         <>
           <Text style={{ fontFamily: serif, fontSize: 26, color: C.ink }}>Set up your Support Pack</Text>
-          <Body muted>Pick the need it&apos;s geared to. We&apos;ll match you with a nutritionist and a monitoring physician who know it well.</Body>
+          <Body muted>Pick the need it&apos;s geared to. We&apos;ll match you with a registered dietitian and a monitoring physician who know it well.</Body>
         </>
       )}
       <View style={{ gap: 8, marginTop: 10 }}>
@@ -131,7 +131,7 @@ function Main({ d, reload, ticket, step }: { d: Data; reload: () => void; ticket
       setMsg(
         r.flag === "critical"
           ? { tone: "alert", text: "If this is an emergency, call 911 now. For a mental health crisis, call or text 988. Your physician has been alerted, but mini-requests aren't monitored around the clock." }
-          : { tone: "good", text: `Sent to your nutritionist.${r.flag === "significant" ? " A physician will also review it." : ""} ${r.remaining} left this month.` },
+          : { tone: "good", text: `Sent to your dietitian.${r.flag === "significant" ? " A physician will also review it." : ""} ${r.remaining} left this month.` },
       );
       reload();
     } catch (e) {
@@ -202,7 +202,7 @@ function Main({ d, reload, ticket, step }: { d: Data; reload: () => void; ticket
           </View>
         )}
         <View style={{ marginTop: 10 }}>
-          <Button label={d.usage.remaining > 0 ? "Send to my nutritionist" : "Send (urgent concerns only)"} onPress={send} busy={busy} disabled={text.trim().length < 10} />
+          <Button label={d.usage.remaining > 0 ? "Send to my dietitian" : "Send (urgent concerns only)"} onPress={send} busy={busy} disabled={text.trim().length < 10} />
         </View>
       </Card>
 

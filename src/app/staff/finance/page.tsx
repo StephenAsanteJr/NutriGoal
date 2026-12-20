@@ -22,7 +22,7 @@ export default async function FinanceDashboard(props: PageProps<"/staff/finance"
         <h1 className="font-display text-4xl">Financial dashboard</h1>
         <p className="mt-1 text-sm text-slate">
           Revenue, recurring revenue, clinician payouts and margin. Payouts are {fmt(CLINICIAN_PAYOUT_CENTS.MD, "moneyCents")} per plan for physicians and{" "}
-          {fmt(CLINICIAN_PAYOUT_CENTS.RD, "moneyCents")} for dietitians and nutritionists. Card fees aren&apos;t included.
+          {fmt(CLINICIAN_PAYOUT_CENTS.RD, "moneyCents")} for dietitians. Card fees aren&apos;t included.
         </p>
       </header>
 

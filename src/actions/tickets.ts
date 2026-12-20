@@ -93,7 +93,7 @@ async function takePayment(
   redirect(nextUrlAfter(p, res.paymentId));
 }
 
-/** Option 1: pay for this ticket: $29.99 for the first ticket this month, the follow-up price after that. */
+/** Option 1: pay for this ticket: PRICES.ticketOneTime for the first ticket this month, the follow-up price after that. */
 export async function payTicketOnce(_: PayState, fd: FormData): Promise<PayState> {
   const user = await requireMember();
   const ticketId = Number(fd.get("ticket_id"));

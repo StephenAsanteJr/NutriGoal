@@ -213,7 +213,7 @@ export function createMiniRequest(user: Pick<User, "id" | "name">, input: { body
   const plan = getSupportPlan(user.id);
   if (!plan) return { error: "First choose what your Support Pack should focus on." } as const;
   const body = input.body.trim();
-  if (body.length < MINI_REQUEST_MIN) return { error: `Write at least ${MINI_REQUEST_MIN} characters so your nutritionist can help.` } as const;
+  if (body.length < MINI_REQUEST_MIN) return { error: `Write at least ${MINI_REQUEST_MIN} characters so your dietitian can help.` } as const;
   if (body.length > MINI_REQUEST_MAX) return { error: `Keep it under ${MINI_REQUEST_MAX} characters. For a bigger goal, open a new ticket.` } as const;
 
   let ticketId: number | null = null;
@@ -250,7 +250,7 @@ export function createMiniRequest(user: Pick<User, "id" | "name">, input: { body
   const link = `/staff/support#r-${id}`;
   const preview = `"${body.slice(0, 90)}${body.length > 90 ? "…" : ""}"`;
   if (team?.nutritionistId) notify(team.nutritionistId, `New mini-request from ${who}`, `${preview} Reply within ${SUPPORT_PACK.replyHours} hours.`, link);
-  else alertManagers("Mini-request waiting for a nutritionist", `${who} sent a Support Pack mini-request and no dietitian is assigned. Any dietitian can pick it up.`, link);
+  else alertManagers("Mini-request waiting for a dietitian", `${who} sent a Support Pack mini-request and no dietitian is assigned. Any dietitian can pick it up.`, link);
   if (flag !== "routine")
     for (const p of physicianRecipients(team?.physicianId ?? null))
       notify(p, flag === "critical" ? `Critical: ${who} needs a physician now` : `Physician review: ${who}'s mini-request`, `Flagged for ${reasons.join(", ")}. ${preview}`, link);
@@ -279,7 +279,7 @@ export function replyToMiniRequest(user: Pick<User, "id" | "name" | "role" | "cl
     db().prepare("UPDATE support_plans SET nutritionist_id = COALESCE(nutritionist_id, ?) WHERE user_id = ?").run(user.id, r.user_id);
   }
   if (role === "physician") db().prepare("UPDATE mini_requests SET physician_reviewed_at = COALESCE(physician_reviewed_at, ?), physician_reviewed_by = COALESCE(physician_reviewed_by, ?) WHERE id = ?").run(now, user.id, id);
-  notify(r.user_id, role === "physician" ? `Your physician replied` : `Your nutritionist replied`, `${user.name}${user.credential ? `, ${user.credential}` : ""}: "${body.slice(0, 100)}${body.length > 100 ? "…" : ""}"`, `/support#r-${id}`);
+  notify(r.user_id, role === "physician" ? `Your physician replied` : `Your dietitian replied`, `${user.name}${user.credential ? `, ${user.credential}` : ""}: "${body.slice(0, 100)}${body.length > 100 ? "…" : ""}"`, `/support#r-${id}`);
   return { ok: true as const };
 }
 
@@ -287,7 +287,7 @@ export function replyToMiniRequest(user: Pick<User, "id" | "name" | "role" | "cl
 export function escalateMiniRequest(user: Pick<User, "id" | "name" | "role" | "clinician_type">, id: string, note: string) {
   const r = getMiniRequest(id);
   if (!r) return { error: "Mini-request not found." } as const;
-  if (!canAct(user, r, "escalate")) return { error: "Only the member's nutritionist can send this to a physician." } as const;
+  if (!canAct(user, r, "escalate")) return { error: "Only the member's dietitian can send this to a physician." } as const;
   if (r.escalated_at) return { ok: true as const };
   const n = note.trim().slice(0, 500);
   db()

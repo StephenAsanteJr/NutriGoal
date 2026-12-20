@@ -573,6 +573,13 @@ const migrations: Migration[] = [
     `);
     conn.prepare("UPDATE addons SET name = ?, description = ? WHERE id = 'support_pack'").run(SUPPORT_PACK_ADDON.name, SUPPORT_PACK_ADDON.description);
   },
+  // v18: a fuller intake before the first plan, as the dietitians we interviewed asked: food budget
+  // and access, a typical workout and a 3-day food recall (household size is already in demographics).
+  (conn) => {
+    const cols = (conn.prepare("PRAGMA table_info(profiles)").all() as { name: string }[]).map((c) => c.name);
+    for (const [c, t] of [["food_budget_week", "REAL"], ["food_access", "TEXT"], ["typical_workout", "TEXT"], ["food_recall", "TEXT"]] as const)
+      if (!cols.includes(c)) conn.exec(`ALTER TABLE profiles ADD COLUMN ${c} ${t}`);
+  },
 ];
 
 /** Migrations (0-based) that rebuild a table and so must run with foreign keys off. */

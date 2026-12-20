@@ -17,7 +17,7 @@ export async function saveSupportPlanAction(_: SupportState, fd: FormData): Prom
   return { ok: "Saved. Your care team is ready for your mini-requests.", at: Date.now() };
 }
 
-/** Members: send a mini-request to their nutritionist (4 a month; critical messages don't count). */
+/** Members: send a mini-request to their dietitian (4 a month; critical messages don't count). */
 export async function sendMiniRequestAction(_: SupportState, fd: FormData): Promise<SupportState> {
   const user = await requireMember();
   const step = fd.get("step_index");
@@ -32,7 +32,7 @@ export async function sendMiniRequestAction(_: SupportState, fd: FormData): Prom
     ok:
       r.flag === "critical"
         ? "Sent, and your physician has been alerted."
-        : `Sent to your nutritionist.${r.flag === "significant" ? " A physician will also review it." : ""} ${r.remaining} mini-request${r.remaining === 1 ? "" : "s"} left this month.`,
+        : `Sent to your dietitian.${r.flag === "significant" ? " A physician will also review it." : ""} ${r.remaining} mini-request${r.remaining === 1 ? "" : "s"} left this month.`,
     flag: r.flag,
     reasons: r.reasons,
     at: Date.now(),

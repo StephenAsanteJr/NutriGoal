@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { requireStaff } from "@/lib/auth";
 import { getProfile, getResponse, getTicket, getUserById, listClinicians, listNudges, listReports, listStaffNotes, toBuildInput, getSettings } from "@/lib/data";
-import { goalLabel, stageLabel, ticketNumber } from "@/lib/domain";
+import { goalLabel, stageLabel, ticketNumber, FOOD_ACCESS } from "@/lib/domain";
 import { BuildPanel, lookFrom, memberCode } from "@/components/BuildPanel";
 import { ResponseTicket } from "@/components/ResponseTicket";
 import { ListenButton } from "@/components/Voice";
@@ -96,6 +96,9 @@ export default async function StaffTicket(props: PageProps<"/staff/tickets/[id]"
               ["Other context", t.extra_context || "—"],
               ["Medication stage", stageLabel(profile?.medication_stage)],
               ["Conditions / allergies", profile?.conditions || "—"],
+              ["Food budget and access", [profile?.food_budget_week != null ? `$${profile.food_budget_week} a week` : null, FOOD_ACCESS.find((a) => a.id === profile?.food_access)?.label].filter(Boolean).join(" · ") || "—"],
+              ["Typical workout", profile?.typical_workout || "—"],
+              ["3-day food recall", profile?.food_recall || "—"],
             ].map(([k, v]) => (
               <div key={k} className="grid grid-cols-[170px_1fr] gap-4 px-6 py-3">
                 <dt className="text-[11px] font-bold uppercase tracking-wider text-muted">{k}</dt>

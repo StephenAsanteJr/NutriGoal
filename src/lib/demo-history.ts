@@ -18,7 +18,7 @@ const ROSTER: ["MD" | "RD", string, number][] = [
   ["RD", "RD, LDN", 0.25],
   ["RD", "RD, CDCES", 0.13],
   ["RD", "CNS, Certified Nutrition Specialist", 0.12],
-  ["RD", "Licensed Nutritionist", 0.13],
+  ["RD", "RDN", 0.13],
 ];
 const FIRST = ["Avery", "Jordan", "Riley", "Morgan", "Casey", "Taylor", "Quinn", "Jamie", "Drew", "Sam", "Alex", "Robin", "Kendall", "Reese", "Skyler", "Dana", "Hayden", "Logan", "Parker", "Rowan", "Sasha", "Emerson", "Blake", "Cameron", "Jesse", "Kai", "Noel", "Sidney", "Tatum", "Wren"];
 const LAST = ["Nguyen", "Patel", "Garcia", "Johnson", "Kim", "Okoro", "Silva", "Brooks", "Chen", "Rivera", "Mensah", "Cohen", "Ali", "Moreau", "Novak", "Haddad", "Ortiz", "Bell", "Sato", "Reyes"];

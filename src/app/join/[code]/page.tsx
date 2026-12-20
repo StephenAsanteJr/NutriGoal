@@ -26,7 +26,7 @@ export default async function Join(props: PageProps<"/join/[code]">) {
         <h1 className="font-display mt-2 text-3xl">{org.name} offers you NutriGoal</h1>
         <p className="mt-3 text-sm text-slate">
           {org.name} is championing your health and wellbeing, starting with nutrition. Send a goal ticket and get a written plan from a licensed
-          physician, dietitian or nutritionist within 48 hours.
+          physician or registered dietitian within 48 hours.
         </p>
         <ul className="mt-5 space-y-2 text-sm text-slate">
           <li className="flex gap-2"><span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-bcg" aria-hidden /><span><strong className="text-ink">{org.name} sees only group totals</strong> for 5 or more people, rounded: how many joined and the share getting closer to their goals.</span></li>

@@ -48,7 +48,7 @@ export function CostCalculator({ initial, economics = false, lockEligible = fals
         <Slider label="Expected enrollment" value={v.enrollmentPct} min={5} max={90} suffix="%" onChange={(n) => set({ enrollmentPct: n })} hint="Opt-in wellness benefits typically see 20–45%." />
         <Slider label="Included plans used" value={v.utilizationPct} min={10} max={100} step={5} suffix="%" onChange={(n) => set({ utilizationPct: n })} />
         <Slider label="Extra plans per member, per year" value={v.extraPlansPerMember} min={0} max={4} step={0.25} onChange={(n) => set({ extraPlansPerMember: n })} hint={`Billed at ${fmtCents(EXTRA_PLAN_CENTS, 2)} each (members pay ${fmtCents(PRICES.ticketOneTime, 2)} on their own).`} />
-        {economics && <Slider label="Plans written by physicians" value={v.physicianPct} min={0} max={100} step={5} suffix="%" onChange={(n) => set({ physicianPct: n })} hint={`Payout ${fmtCents(CLINICIAN_PAYOUT_CENTS.MD)} per physician plan, ${fmtCents(CLINICIAN_PAYOUT_CENTS.RD)} per dietitian or nutritionist plan.`} />}
+        {economics && <Slider label="Plans written by physicians" value={v.physicianPct} min={0} max={100} step={5} suffix="%" onChange={(n) => set({ physicianPct: n })} hint={`Payout ${fmtCents(CLINICIAN_PAYOUT_CENTS.MD)} per physician plan, ${fmtCents(CLINICIAN_PAYOUT_CENTS.RD)} per dietitian plan.`} />}
         <div>
           <label htmlFor="tier" className="label">Plan</label>
           <select id="tier" className="input" value={v.tier ?? ""} onChange={(e) => set({ tier: (e.target.value || undefined) as TierId | undefined })}>

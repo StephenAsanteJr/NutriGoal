@@ -10,7 +10,7 @@ export const SEED_DEMO = process.env.NUTRIGOAL_SEED_DEMO === "1";
 export const SUPPORT_PACK_ADDON = {
   name: "Support Pack",
   description:
-    "Ongoing nutrition counseling geared to your need (diabetes, kidney health, weight, GLP-1 and more): up to 4 mini-requests a month to your nutritionist, a physician watching for anything significant, plus meal-timed nudges and grocery lists.",
+    "Ongoing nutrition counseling geared to your need (diabetes, kidney health, weight, GLP-1 and more): up to 4 mini-requests a month to your dietitian, a physician watching for anything significant, plus meal-timed nudges and grocery lists.",
 };
 
 /** NutriGoal's own products (no partner involved). Present on every database, including a fresh one. */

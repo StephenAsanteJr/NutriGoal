@@ -16,7 +16,7 @@ import {
   safeTimeframe,
   type Sex,
 } from "@/lib/biometrics";
-import { MEDICATION_STAGES } from "@/lib/domain";
+import { MEDICATION_STAGES, FOOD_ACCESS } from "@/lib/domain";
 import { AvatarBuild, type AvatarLook } from "@/components/AvatarBuild";
 import { LookPicker } from "@/components/LookPicker";
 import { PhotoScanButton } from "@/components/PhotoScan";
@@ -48,6 +48,10 @@ export type ProfileInitial = {
   triglycerides: string;
   vitamin_d: string;
   conditions: string;
+  food_budget_week: string;
+  food_access: string;
+  typical_workout: string;
+  food_recall: string;
 };
 
 const num = (s: string) => (s.trim() === "" ? null : Number(s));
@@ -332,6 +336,34 @@ export function ProfileForm({
           <div className="mt-5">
             <label htmlFor="conditions" className="label">Conditions, allergies or medicines <span className="font-normal text-muted">(optional)</span></label>
             <textarea id="conditions" name="conditions" rows={3} className="input" value={v.conditions} onChange={set("conditions")} placeholder="e.g. Type 2 diabetes on metformin; lactose intolerant" />
+          </div>
+        </Section>
+
+        <Section title="Your day-to-day" step="6" subtitle="Optional, but it helps your dietitian write a plan you can actually follow. Only your care team sees it.">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <label htmlFor="food_budget_week" className="label">Weekly food budget <span className="font-normal text-muted">($)</span></label>
+              <input id="food_budget_week" name="food_budget_week" inputMode="decimal" className={inputCls("food_budget_week")} value={v.food_budget_week} onChange={set("food_budget_week")} placeholder="e.g. 90" />
+              {err("food_budget_week")}
+            </div>
+            <div>
+              <label htmlFor="food_access" className="label">Getting food</label>
+              <select id="food_access" name="food_access" className="input" value={v.food_access} onChange={set("food_access")}>
+                <option value="">Choose…</option>
+                {FOOD_ACCESS.map((a) => (
+                  <option key={a.id} value={a.id}>{a.label}</option>
+                ))}
+              </select>
+            </div>
+          </div>
+          <div className="mt-5">
+            <label htmlFor="typical_workout" className="label">A typical workout <span className="font-normal text-muted">(optional)</span></label>
+            <input id="typical_workout" name="typical_workout" className="input" value={v.typical_workout} onChange={set("typical_workout")} placeholder="e.g. 30-minute walk most days; weights twice a week" />
+          </div>
+          <div className="mt-5">
+            <label htmlFor="food_recall" className="label">What you ate the last 3 days <span className="font-normal text-muted">(optional)</span></label>
+            <textarea id="food_recall" name="food_recall" rows={5} className="input" value={v.food_recall} onChange={set("food_recall")} placeholder={"Day 1: oatmeal, turkey sandwich, rice and beans…\nDay 2: …\nDay 3: …"} />
+            <p className="hint">A rough list is fine. Dietitians use a 3-day recall to start from what you already eat.</p>
           </div>
         </Section>
 

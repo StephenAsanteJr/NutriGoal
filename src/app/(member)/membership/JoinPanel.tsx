@@ -30,7 +30,7 @@ export function JoinPanel({ stripe = false }: { stripe?: boolean }) {
         <ul className="card space-y-2 p-6 text-sm text-slate sm:col-span-2">
           {[
             "1 goal ticket every month, answered by a physician or dietitian",
-            `Support Pack included: up to ${SUPPORT_PACK.miniRequestsPerMonth} mini-requests a month to your nutritionist, geared to your need, with a physician watching for anything significant`,
+            `Support Pack included: up to ${SUPPORT_PACK.miniRequestsPerMonth} mini-requests a month to your dietitian, geared to your need, with a physician watching for anything significant`,
             `Extra tickets at ${money(PRICES.extraTicketMember)}`,
             "Member offers from verified partners · cancel any time",
           ].map((i) => (

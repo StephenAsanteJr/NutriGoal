@@ -8,7 +8,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         <div className="mt-auto max-w-md">
           <p className="font-display text-3xl leading-snug">Real words from real people who know what they&apos;re doing.</p>
           <p className="mt-4 text-sm text-white/70">
-            Plans written and signed by physicians, dietitians and nutritionists, using methods proven in practice. No AI slop. Self-healthcare
+            Plans written and signed by physicians and registered dietitians, using methods proven in practice. No AI slop. Self-healthcare
             for people short on time, not on ambition.
           </p>
         </div>

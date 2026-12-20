@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: "Create your account" };
 
 const ROLES = [
   { id: "member", label: "Member", sub: "Get plans for your goals" },
-  { id: "clinician", label: "Clinician", sub: "MD, DO, RD or nutritionist" },
+  { id: "clinician", label: "Clinician", sub: "MD, DO or registered dietitian" },
   { id: "org", label: "Organization", sub: "Employers, health plans, schools" },
   { id: "manager", label: "NutriGoal team", sub: "Internal management" },
 ] as const;

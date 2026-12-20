@@ -59,6 +59,10 @@ export default async function ManualPage(props: PageProps<"/onboarding/manual">)
     triglycerides: n("triglycerides"),
     vitamin_d: n("vitamin_d"),
     conditions: n("conditions"),
+    food_budget_week: n("food_budget_week"),
+    food_access: n("food_access"),
+    typical_workout: n("typical_workout"),
+    food_recall: n("food_recall"),
   };
   const fromReport = Object.keys(extraction?.fields ?? {}).flatMap((k) =>
     k === "weight_kg" ? ["weight"] : k === "height_cm" ? ["height_cm", "height_ft", "height_in"] : [k],
