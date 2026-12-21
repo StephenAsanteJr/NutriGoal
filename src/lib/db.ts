@@ -6,7 +6,7 @@ import { seedIfEmpty, syncDemoPassword } from "./seed";
 import { runMigrations } from "./migrations";
 
 // Where the database, uploaded reports and session secret live. Point NUTRIGOAL_DATA_DIR
-// at a persistent volume when hosting (for example /data on Railway) so they survive redeploys.
+// at a persistent volume when hosting (for example /data on Fly.io) so they survive redeploys.
 export const DATA_DIR = process.env.NUTRIGOAL_DATA_DIR
   ? path.resolve(process.env.NUTRIGOAL_DATA_DIR)
   : path.join(process.cwd(), "data");

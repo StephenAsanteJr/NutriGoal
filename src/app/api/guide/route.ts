@@ -1,6 +1,7 @@
 // Public endpoint for the website's NutriGoal Guide. Limited by design: three questions per conversation,
 // short messages, and a per-network hourly cap so it can't be used as a general chatbot.
 import crypto from "node:crypto";
+import { clientIp } from "@/lib/client-ip";
 import { GUIDE_GOALS, GUIDE_TURNS } from "@/lib/goal-guide-options";
 import { guideReply, type GuideMessage } from "@/lib/goal-guide";
 
@@ -8,7 +9,7 @@ const HOURLY_LIMIT = 30;
 const hits = new Map<string, number[]>();
 
 function limited(req: Request) {
-  const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || req.headers.get("x-real-ip") || "local";
+  const ip = clientIp(req.headers) ?? "local";
   const key = crypto.createHash("sha256").update(`ng-guide:${ip}`).digest("hex").slice(0, 24);
   const now = Date.now();
   const recent = (hits.get(key) ?? []).filter((t) => now - t < 3600_000);

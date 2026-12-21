@@ -5,6 +5,7 @@ import { GOAL_TYPES } from "@/lib/domain";
 import { BarList, Funnel, LineChart } from "@/components/dash/Charts";
 import { DataTable, FilterBar, Kpi, Panel } from "@/components/dash/Parts";
 import { engagementSummary } from "@/lib/member-analytics";
+import { BACKUPS_KEPT, listBackups } from "@/lib/backup";
 
 export const metadata: Metadata = { title: "Operations dashboard" };
 
@@ -14,6 +15,7 @@ export default async function OpsDashboard(props: PageProps<"/staff/ops">) {
   const d = opsDashboard(f);
   const k = d.kpis;
   const e = engagementSummary(30);
+  const backups = listBackups();
   const scope = [f.clinician && d.clinicianOptions.find((c) => c.id === f.clinician)?.name, f.goal && GOAL_TYPES.find((g) => g.id === f.goal)?.label].filter(Boolean).join(" · ");
 
   return (
@@ -109,6 +111,26 @@ export default async function OpsDashboard(props: PageProps<"/staff/ops">) {
           </Panel>
         </div>
       </section>
+
+      <Panel title="Database backups" subtitle={`Saved daily, newest ${BACKUPS_KEPT} kept. Uploaded reports aren't included.`}>
+        {backups.length ? (
+          <>
+            <ul className="divide-y divide-line text-sm">
+              {backups.map((b) => (
+                <li key={b.name} className="flex items-center justify-between gap-3 py-2">
+                  <span>
+                    {b.day} <span className="text-muted">· {(b.bytes / 1048576).toFixed(1)} MB</span>
+                  </span>
+                  <a href={`/staff/ops/backup?file=${b.name}`} download className="link">Download</a>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-3 text-xs text-muted">Each file holds members&apos; health information. Keep downloads encrypted and delete them when you&apos;re done.</p>
+          </>
+        ) : (
+          <p className="text-sm text-slate">No backups yet. The live site saves the first one about a minute after it starts.</p>
+        )}
+      </Panel>
 
       <Panel title="Ticket log" subtitle="Every paid ticket in this period, newest first">
         <DataTable
