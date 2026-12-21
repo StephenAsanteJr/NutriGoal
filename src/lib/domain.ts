@@ -1,11 +1,11 @@
 // Shared domain constants for NutriGoal. Safe to import from client and server.
 
 export const PRICES = {
-  ticketOneTime: 2999, // $29.99: your first goal ticket each calendar month
-  ticketFollowUp: 1499, // another goal ticket in the same calendar month
+  ticketOneTime: 4999, // $49.99: your first goal ticket each calendar month (covers the dietitian's intake review)
+  ticketFollowUp: 2999, // another goal ticket in the same calendar month
   subscriptionMonthly: 3499, // $34.99 / month
   subscriptionYearly: 36000, // $360 / year
-  extraTicketMember: 1499, // extra ticket for members once the monthly ticket is used
+  extraTicketMember: 2999, // extra ticket for members once the monthly ticket is used
   supportPack: 799, // Support Pack (ongoing counseling), $7.99 / month (included in membership)
 } as const;
 
@@ -16,8 +16,23 @@ export const SUPPORT_PACK = {
   replyHours: 24,
 } as const;
 
-/** What NutriGoal pays a clinician per signed response ticket (gross, before taxes), by clinician type. */
-export const CLINICIAN_PAYOUT_CENTS: Record<"MD" | "RD", number> = { MD: 1400, RD: 1100 };
+/**
+ * What NutriGoal pays a clinician per signed response ticket (gross, before taxes), by clinician type.
+ * Market rates (Dec 2026): dietitians $52.50 an hour, so $17.50 for a 20-minute plan; physicians about $40 a plan.
+ * Telehealth platforms pay dietitians $35-55 per hour-long session, and the experts we interviewed said
+ * $11-14 a plan would not recruit anyone.
+ */
+export const CLINICIAN_PAYOUT_CENTS: Record<"MD" | "RD", number> = { MD: 4000, RD: 1750 };
+
+/** Paid once per new member: a dietitian's 15-minute review of the intake (history, medicines, household, 3-day recall). */
+export const INTAKE_REVIEW_PAYOUT_CENTS = 1313;
+
+/** Intake options (profile step 6). */
+export const FOOD_ACCESS = [
+  { id: "ok", label: "I can usually get and afford the food I need" },
+  { id: "sometimes", label: "Some weeks it's hard to afford or get food" },
+  { id: "often", label: "Most weeks it's hard to afford or get food" },
+] as const;
 
 export const MEMBERSHIP = {
   ticketsPerMonth: 1,

@@ -183,8 +183,8 @@ export const DOCS: Record<DocId, LegalDoc> = {
     id: "clinician",
     title: "Clinician Services Agreement",
     short: "Clinician Services Agreement",
-    audience: "Clinicians (physicians, registered dietitians and nutritionists)",
-    version: V,
+    audience: "Clinicians (physicians and registered dietitians)",
+    version: "2026-12-20", // new pay rates: clinicians re-accept; members' documents keep V
     summary: "The terms for licensed clinicians who answer goal tickets on NutriGoal.",
     sections: [
       { h: "1. Independent contractor", p: [
@@ -203,7 +203,7 @@ export const DOCS: Record<DocId, LegalDoc> = {
         `You will aim to sign each accepted ticket within 48 hours of assignment and keep your weekly capacity accurate. NutriGoal may reassign tickets to protect members' timelines.`,
       ] },
       { h: "6. Compensation", p: [
-        `NutriGoal pays you the per-plan rate shown in your clinician portal for each plan you sign and deliver (currently $14 for physicians and $11 for registered dietitians and nutritionists), paid monthly in arrears to the payout method on file. NutriGoal may withhold payment for plans that are incomplete, outside the member's goal, or subject to a member complaint under review, and may change rates for future plans with 30 days' notice. Referral links are a convenience; NutriGoal does not pay for referrals of members.`,
+        `NutriGoal pays you the per-plan rate shown in your clinician portal for each plan you sign and deliver (currently $40 for physicians and $17.50 for registered dietitians, plus $13.13 for each new member's intake review), paid monthly in arrears to the payout method on file. NutriGoal may withhold payment for plans that are incomplete, outside the member's goal, or subject to a member complaint under review, and may change rates for future plans with 30 days' notice. Referral links are a convenience; NutriGoal does not pay for referrals of members.`,
       ] },
       { h: "7. Confidentiality and health information", p: [
         `You will keep all member information confidential and use it only to answer the ticket assigned to you, in compliance with HIPAA and applicable state privacy laws. You will not download, copy, export or share member information except as needed for that ticket, and you will not use NutriGoal member information to solicit members for services outside NutriGoal. You will report any actual or suspected unauthorized access or disclosure to NutriGoal within 24 hours and sign any business associate or data-protection agreement NutriGoal reasonably requires.`,

@@ -127,7 +127,7 @@ export default async function Dashboard(props: PageProps<"/dashboard">) {
                   Support Pack: <strong className="text-ink">{supportUsage.remaining} of {supportUsage.limit}</strong> mini-requests left this month.
                 </p>
                 <div className="mt-3 flex flex-wrap gap-4 text-sm">
-                  <Link href="/support" className="link">Ask your nutritionist</Link>
+                  <Link href="/support" className="link">Ask your dietitian</Link>
                   <Link href="/membership" className="link">Manage membership</Link>
                 </div>
               </>
@@ -135,7 +135,7 @@ export default async function Dashboard(props: PageProps<"/dashboard">) {
               <>
                 <div className="font-display mt-2 text-2xl">{money(PRICES.subscriptionMonthly)}/month</div>
                 <p className="mt-1 text-sm text-slate">
-                  A goal ticket every month, plus the Support Pack: ongoing counseling with your own nutritionist. Or {money(PRICES.subscriptionYearly)}/year.
+                  A goal ticket every month, plus the Support Pack: ongoing counseling with your own dietitian. Or {money(PRICES.subscriptionYearly)}/year.
                 </p>
                 <Link href="/membership" className="btn-dark mt-4">See membership</Link>
               </>

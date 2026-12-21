@@ -78,12 +78,12 @@ function Member({ d, go, web }: { d: MemberHome; go: Go; web: (next: string) => 
 
       <SectionLabel>Jump in</SectionLabel>
       <RowGroup>
-        <Row icon="add-circle" tone="green" title="New goal ticket" subtitle={included ? "1 ticket included with your membership" : d.ticketPrice?.followUp ? `${d.ticketPrice.label} for another ticket this month` : "$29.99 for your first ticket this month"} subtitleTone={included ? "green" : "muted"} onPress={() => go("/new-ticket")} />
+        <Row icon="add-circle" tone="green" title="New goal ticket" subtitle={included ? "1 ticket included with your membership" : d.ticketPrice?.followUp ? `${d.ticketPrice.label} for another ticket this month` : "$49.99 for your first ticket this month"} subtitleTone={included ? "green" : "muted"} onPress={() => go("/new-ticket")} />
         <Row
           icon="chatbox-ellipses"
           tone="green"
           title="Support Pack"
-          subtitle={!d.support?.hasPack ? "Ongoing counseling with your own nutritionist" : !d.support.setUp ? "Set it up to start sending mini-requests" : `${d.support.remaining} of ${d.support.limit} mini-requests left this month`}
+          subtitle={!d.support?.hasPack ? "Ongoing counseling with your own dietitian" : !d.support.setUp ? "Set it up to start sending mini-requests" : `${d.support.remaining} of ${d.support.limit} mini-requests left this month`}
           subtitleTone={d.support?.hasPack ? "green" : "muted"}
           onPress={() => go("/support")}
         />

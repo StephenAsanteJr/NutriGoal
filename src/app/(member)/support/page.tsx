@@ -33,13 +33,13 @@ export default async function SupportPage(props: PageProps<"/support">) {
   return (
     <div>
       <PageHeader eyebrow={SUPPORT_PACK.name} title="Ongoing nutrition counseling">
-        Between goal tickets, send short questions and updates to your nutritionist as you work through your plan. A physician watches for anything significant or critical.
+        Between goal tickets, send short questions and updates to your dietitian as you work through your plan. A physician watches for anything significant or critical.
       </PageHeader>
 
       {!plan ? (
         <section className="card p-6">
           <h2 className="text-lg font-bold">Set up your Support Pack</h2>
-          <p className="mb-5 text-sm text-slate">Pick the need it&apos;s geared to. We&apos;ll match you with a nutritionist and a monitoring physician who know it well.</p>
+          <p className="mb-5 text-sm text-slate">Pick the need it&apos;s geared to. We&apos;ll match you with a registered dietitian and a monitoring physician who know it well.</p>
           <SupportSetupForm />
         </section>
       ) : (
@@ -52,7 +52,7 @@ export default async function SupportPage(props: PageProps<"/support">) {
               </div>
               <p className="mb-4 text-sm text-slate">
                 {usage.remaining > 0
-                  ? `${usage.remaining} of ${usage.limit} left this month. They reset on ${reset}. Your nutritionist replies within ${SUPPORT_PACK.replyHours} hours.`
+                  ? `${usage.remaining} of ${usage.limit} left this month. They reset on ${reset}. Your dietitian replies within ${SUPPORT_PACK.replyHours} hours.`
                   : `You've used all ${usage.limit} for this month; they reset on ${reset}. Urgent health concerns still go through to your physician. For a new goal, open a goal ticket.`}
               </p>
               <MiniRequestForm steps={steps} ticketId={Number(sp.ticket) || undefined} stepIndex={sp.step != null && sp.step !== "" ? Number(sp.step) : undefined} remaining={usage.remaining} />
@@ -86,7 +86,7 @@ export default async function SupportPage(props: PageProps<"/support">) {
             </section>
             <section className="card p-5">
               <div className="eyebrow">Your care team</div>
-              <TeamRow icon="person" role="Nutritionist" person={team?.nutritionist ?? null} empty="Matching you now. Any NutriGoal dietitian can pick up your first request." />
+              <TeamRow icon="person" role="Dietitian" person={team?.nutritionist ?? null} empty="Matching you now. Any NutriGoal dietitian can pick up your first request." />
               <TeamRow icon="shield" role="Monitoring physician" person={team?.physician ?? null} empty="A NutriGoal physician reviews anything flagged." />
               {focus && <p className="mt-3 text-xs text-slate">Your physician watches especially for {focus.physicianWatch}.</p>}
             </section>
@@ -159,7 +159,7 @@ function RequestCard({ r }: { r: MiniRequestView }) {
         <div key={x.id} className={`border-t border-line px-5 py-3 text-sm ${x.author_role === "physician" ? "bg-bain-tint/40" : "bg-bcg-tint/50"}`}>
           <div className="mb-1 text-xs font-bold text-ink">
             {x.author_name}
-            {x.author_credential ? `, ${x.author_credential}` : ""} <span className="font-normal text-muted">· {x.author_role === "physician" ? "physician" : "nutritionist"} · {timeAgo(x.created_at)}</span>
+            {x.author_credential ? `, ${x.author_credential}` : ""} <span className="font-normal text-muted">· {x.author_role === "physician" ? "physician" : "dietitian"} · {timeAgo(x.created_at)}</span>
           </div>
           <p className="whitespace-pre-line text-ink">{x.body}</p>
         </div>

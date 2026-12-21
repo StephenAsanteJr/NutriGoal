@@ -20,9 +20,9 @@ const BENEFIT_ICON: Record<string, IconName> = { Cost: "coin", Human: "person", 
 // "Benefits of NutriGoal": plain-language comparisons, two lines or less per point.
 const BENEFITS: { title: string; points: [string, string][] }[] = [
   {
-    title: "NutriGoal vs. a traditional nutritionist",
+    title: "NutriGoal vs. a traditional dietitian visit",
     points: [
-      ["Cost", `${money(PRICES.ticketOneTime)} for a plan, or ${money(PRICES.subscriptionMonthly)} a month. Private nutritionists often charge $75 to $150 or more per visit.`],
+      ["Cost", `${money(PRICES.ticketOneTime)} for a plan, or ${money(PRICES.subscriptionMonthly)} a month. No appointment to book, and a dietitian reviews your intake before your first plan.`],
       ["Human", "A licensed doctor or registered dietitian writes and signs every plan, just like a visit, minus the waiting room."],
       ["Personalization", "Your plan is built around your body, your goal, the foods your culture loves and how you really live."],
       ["Privacy", "Share what you choose, from home. Your information is never sold, and your employer never sees it."],
@@ -88,7 +88,7 @@ export default async function Landing() {
               by the ticket.
             </h1>
             <p className="mt-6 max-w-xl text-lg text-white/80">
-              Send in one nutrition goal at a time. A licensed physician, dietitian or nutritionist reads it and writes back a plan in
+              Send in one nutrition goal at a time. A licensed physician or registered dietitian reads it and writes back a plan in
               their own words, using methods they&apos;ve already proven in practice, within 48 hours.
             </p>
             <div className="mt-9 flex flex-wrap gap-3">
@@ -107,7 +107,7 @@ export default async function Landing() {
             {([
               ["clock", "48 hrs", "to a written plan from a real clinician"],
               ["clipboard", "5–6", "actionable steps, each with a timeframe"],
-              ["coin", money(PRICES.ticketOneTime), "first ticket each month vs. $75–150 for a dietitian visit"],
+              ["coin", money(PRICES.ticketOneTime), "first ticket each month, intake review included"],
               ["stethoscope", "0", "AI-written plans: a credentialed person writes and signs every one"],
             ] as [IconName, string, string][]).map(([icon, k, v], i) => (
               <div key={k} className="group bg-ink/80 p-6" data-reveal style={{ ["--d" as string]: `${i * 90}ms` }}>
@@ -128,7 +128,7 @@ export default async function Landing() {
             <h2 className="font-display mt-3 text-4xl leading-tight">Real words from real people who know what they&apos;re doing</h2>
             <p className="mt-4 text-slate">
               The internet is full of AI-generated meal plans and recycled advice. We deliberately don&apos;t rely on it. Every plan comes from a
-              physician, dietitian or nutritionist, and every method they recommend has been proven and tested before it&apos;s passed on to
+              physician or registered dietitian, and every method they recommend has been proven and tested before it&apos;s passed on to
               you.
             </p>
             <p className="mt-4 text-sm text-slate">
@@ -138,7 +138,7 @@ export default async function Landing() {
           </div>
           <div className="grid grid-cols-1 gap-px overflow-hidden rounded-[3px] border border-line bg-line sm:grid-cols-3">
             {[
-              ["Written by credentialed people", "MDs, registered dietitians and nutritionists read your goal and write your plan in their own words, then sign it with their name and credential."],
+              ["Written by credentialed people", "MDs and registered dietitians read your goal and write your plan in their own words, then sign it with their name and credential."],
               ["Proven before it's passed on", "Recommendations come from methods our clinicians have used, tested and seen work in practice, backed by evidence, not trends or a chatbot's guess."],
               ["Built for busy people who invest in themselves", "For people short on time or energy but ready to invest in their nutritional health. This is self-healthcare: expert direction without weeks of research or appointments."],
             ].map(([t, b], i) => (
@@ -160,7 +160,7 @@ export default async function Landing() {
           <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-3">
             {[
               ["member", "For members", "Get a written plan for one goal at a time from a physician or dietitian.", "Sign up as a member"],
-              ["clinician", "For clinicians", "MDs, DOs, registered dietitians and nutritionists: answer tickets in your specialty, on your schedule.", "Apply as a clinician"],
+              ["clinician", "For clinicians", "MDs, DOs and registered dietitians: answer tickets in your specialty, on your schedule.", "Apply as a clinician"],
               ["org", "For organizations", "Enhance employee wellness starting with nutrition. Be the first champion of your people's health for a happier, more productive workforce, and see only de-identified totals.", "Set up an organization"],
             ].map(([role, title, body, cta], i) => (
               <div key={role} className="group card flex flex-col p-6" data-reveal style={{ ["--d" as string]: `${i * 120}ms` }}>
@@ -308,7 +308,7 @@ export default async function Landing() {
               name="Membership"
               price={money(PRICES.subscriptionMonthly)}
               unit="per month"
-              points={["1 goal ticket every month", `Support Pack: ${SUPPORT_PACK.miniRequestsPerMonth} mini-requests a month to your nutritionist`, "Geared to diabetes, kidney health, weight, GLP-1 and more", "A physician watches for anything significant", `Extra tickets at ${money(PRICES.extraTicketMember)}`]}
+              points={["1 goal ticket every month", `Support Pack: ${SUPPORT_PACK.miniRequestsPerMonth} mini-requests a month to your dietitian`, "Geared to diabetes, kidney health, weight, GLP-1 and more", "A physician watches for anything significant", `Extra tickets at ${money(PRICES.extraTicketMember)}`]}
             />
             <PriceCard
               icon="calendar"

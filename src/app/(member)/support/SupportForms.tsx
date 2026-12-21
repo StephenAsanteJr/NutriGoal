@@ -33,7 +33,7 @@ export function SupportSetupForm({ focus, goal, editing = false }: { focus?: str
       <div>
         <label htmlFor="goal" className="label">Your ongoing goal</label>
         <input id="goal" name="goal" defaultValue={goal ?? ""} maxLength={300} className="input" placeholder="e.g. Keep my A1C under 6.5 while eating the foods my family cooks" />
-        <p className="hint">Your nutritionist keeps this in mind with every reply. Change it any time.</p>
+        <p className="hint">Your dietitian keeps this in mind with every reply. Change it any time.</p>
       </div>
       <button className="btn-primary !px-6" disabled={pending}>{pending ? "Saving…" : editing ? "Save changes" : "Start my Support Pack"}</button>
     </form>
@@ -96,7 +96,7 @@ export function MiniRequestForm({ steps, ticketId, stepIndex, remaining }: { ste
         </p>
       </div>
       <button className="btn-primary !px-6" disabled={pending || text.trim().length < MINI_REQUEST_MIN}>
-        {pending ? "Sending…" : remaining > 0 ? "Send to my nutritionist" : "Send (urgent concerns only)"}
+        {pending ? "Sending…" : remaining > 0 ? "Send to my dietitian" : "Send (urgent concerns only)"}
       </button>
     </form>
   );

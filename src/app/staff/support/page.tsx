@@ -30,7 +30,7 @@ export default async function StaffSupportPage(props: PageProps<"/staff/support"
     <div>
       <PageHeader eyebrow={SUPPORT_PACK.name} title="Mini-requests">
         {user.role === "manager"
-          ? `Every Support Pack mini-request. Nutritionists reply within ${SUPPORT_PACK.replyHours} hours; physicians review anything flagged significant or critical.`
+          ? `Every Support Pack mini-request. Dietitians reply within ${SUPPORT_PACK.replyHours} hours; physicians review anything flagged significant or critical.`
           : physician
             ? "You monitor your Support Pack members and anything flagged significant or critical. Reply when the member needs a physician's answer, or mark it reviewed."
             : `Short questions from your Support Pack members, often about a step of their plan. Reply within ${SUPPORT_PACK.replyHours} hours, and send anything medical to the physician.`}
@@ -82,7 +82,7 @@ export default async function StaffSupportPage(props: PageProps<"/staff/support"
                 </div>
                 <div className="space-y-3 px-6 py-4">
                   {r.reasons.length > 0 && <p className="text-xs font-bold text-bain-dark">Flagged for: {r.reasons.join(", ")}</p>}
-                  {r.escalation_note && <p className="text-xs text-bain-dark">Nutritionist note: {r.escalation_note}</p>}
+                  {r.escalation_note && <p className="text-xs text-bain-dark">Dietitian note: {r.escalation_note}</p>}
                   {r.step_title && r.ticket_id && (
                     <p className="text-xs text-slate">
                       About{" "}

@@ -28,7 +28,9 @@ export type Tier = {
   features: string[];
 };
 
-export const EXTRA_PLAN_CENTS = 1400; // plans beyond what's included, vs $29.99 retail
+// Plans beyond what's included. At market clinician pay a plan costs about $24 (30% physician), so this
+// must stay above that; it matches the member price for an extra ticket.
+export const EXTRA_PLAN_CENTS = 2999;
 export const MIN_GROUP = 5; // smallest group any organization report will describe
 
 export const TIERS: Tier[] = [

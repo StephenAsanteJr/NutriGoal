@@ -118,13 +118,13 @@ function SignIn() {
       <RowGroup>
         <Row icon="person-add" tone="green" title="Member" subtitle="Signing up on my own" onPress={() => openSignup("member")} />
         <Row icon="people" tone="green" title="Member through my organization" subtitle="My employer, health plan or school offers NutriGoal" onPress={() => openSignup("member", "&path=org")} />
-        <Row icon="medkit" tone="green" title="Clinician" subtitle="MD, DO, dietitian or nutritionist" onPress={() => openSignup("clinician")} />
+        <Row icon="medkit" tone="green" title="Clinician" subtitle="MD, DO or registered dietitian" onPress={() => openSignup("clinician")} />
         <Row icon="business" tone="green" title="Organization" subtitle="Champion your people's health, starting with nutrition" onPress={() => openSignup("org")} />
         <Row icon="clipboard" tone="red" title="NutriGoal management" subtitle="Approved NutriGoal team emails only" onPress={() => openSignup("manager")} />
       </RowGroup>
       <View style={{ marginTop: 12, gap: 6 }}>
         <Body muted>Sign-up opens on the website. Clinician accounts are license-checked before they open; organizations see only group totals.</Body>
-        <Body muted>Real words from real people. Plans are written and signed by physicians, dietitians and nutritionists, never by AI.</Body>
+        <Body muted>Real words from real people. Plans are written and signed by physicians and registered dietitians, never by AI.</Body>
         <Link href="/legal-docs" style={{ color: C.slate, textDecorationLine: "underline", fontSize: 13, marginTop: 4 }}>Terms and policies</Link>
       </View>
     </Screen>

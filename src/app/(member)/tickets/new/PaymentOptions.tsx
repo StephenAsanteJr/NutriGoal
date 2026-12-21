@@ -118,7 +118,7 @@ function MembershipOption({ ticketId, open, onOpen, stripe }: { ticketId: number
       <Bullets
         items={[
           `${MEMBERSHIP.ticketsPerMonth} goal ticket every month — this ticket uses this month's`,
-          `Support Pack included: up to ${SUPPORT_PACK.miniRequestsPerMonth} mini-requests a month to your nutritionist as you work through your plan, with a physician watching for anything significant`,
+          `Support Pack included: up to ${SUPPORT_PACK.miniRequestsPerMonth} mini-requests a month to your dietitian as you work through your plan, with a physician watching for anything significant`,
           "Geared to your need: diabetes, kidney health, weight, GLP-1 and more",
           `Extra tickets at the member price of ${money(PRICES.extraTicketMember)}`,
           "Member offers from verified partners. Cancel any time.",

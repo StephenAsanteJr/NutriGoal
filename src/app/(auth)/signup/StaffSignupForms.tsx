@@ -153,7 +153,6 @@ export function ClinicianSignupForm() {
           <option value="DO">Physician (DO)</option>
           <option value="RD">Registered dietitian (RD/RDN)</option>
           <option value="CNS">Certified Nutrition Specialist (CNS)</option>
-          <option value="NUT">Licensed nutritionist</option>
         </select>
       </Field>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-[1fr_90px]">

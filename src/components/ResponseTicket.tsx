@@ -18,7 +18,7 @@ type Props = {
   aiAssist: "none" | "wording";
   respondedAt: string;
   foods?: ClinicianFoods | null;
-  /** Member view: tick off steps and ask the nutritionist about one (Support Pack). */
+  /** Member view: tick off steps and ask the dietitian about one (Support Pack). */
   progress?: { done: number[]; supportPack: boolean };
 };
 
@@ -72,7 +72,7 @@ export function ResponseTicket(p: Props) {
                       </button>
                     </form>
                     <Link href={p.progress.supportPack ? `/support?ticket=${p.ticketId}&step=${i}#ask` : "/support"} className="link">
-                      {p.progress.supportPack ? "Ask your nutritionist about this step" : "Questions about this step? Get the Support Pack"}
+                      {p.progress.supportPack ? "Ask your dietitian about this step" : "Questions about this step? Get the Support Pack"}
                     </Link>
                   </div>
                 )}

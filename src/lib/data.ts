@@ -32,6 +32,10 @@ export type ProfileRow = {
   triglycerides: number | null;
   vitamin_d: number | null;
   conditions: string | null;
+  food_budget_week: number | null;
+  food_access: string | null;
+  typical_workout: string | null;
+  food_recall: string | null;
   source: string;
   updated_at: string;
 };

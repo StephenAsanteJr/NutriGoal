@@ -1,6 +1,6 @@
 import "server-only";
 // Goal ticket pricing: the first ticket a member pays for in a calendar month is PRICES.ticketOneTime
-// ($29.99); any more that month are PRICES.ticketFollowUp. Members use their included monthly ticket.
+// ($49.99, which covers the intake review); any more that month are PRICES.ticketFollowUp. Members use their included monthly ticket.
 
 import { db } from "./db";
 import { PRICES } from "./domain";

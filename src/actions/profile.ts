@@ -22,7 +22,7 @@ import {
 import { extractFromPdf, type Extraction } from "@/lib/report-extract";
 import { mergeImportedRestrictions, restrictionsFromLists } from "@/lib/restrictions";
 import { aiAvailable, readScannedRecord } from "@/lib/ai";
-import { HAIR_COLORS, HAIR_STYLES, MEDICATION_STAGES, SKIN_TONES, type HairStyleId, type SkinToneId, FACIAL_HAIR, type FacialHairId } from "@/lib/domain";
+import { HAIR_COLORS, HAIR_STYLES, MEDICATION_STAGES, SKIN_TONES, type HairStyleId, type SkinToneId, FACIAL_HAIR, type FacialHairId, FOOD_ACCESS } from "@/lib/domain";
 import { addWeighIn, getProfile, saveSettings } from "@/lib/data";
 
 export type ProfileFormState =
@@ -103,6 +103,13 @@ export async function saveProfile(_: ProfileFormState, fd: FormData): Promise<Pr
   };
   for (const [k, v] of Object.entries(labs)) if (v != null && (Number.isNaN(v) || v < 0)) errors[k] = "Enter a valid number.";
   const conditions = String(fd.get("conditions") ?? "").trim().slice(0, 600) || null;
+  // Intake for the dietitian (budget, access, workout, 3-day recall). All optional.
+  const budget = num(fd, "food_budget_week");
+  if (budget != null && (Number.isNaN(budget) || budget < 0 || budget > 2000)) errors.food_budget_week = "Enter a weekly amount in dollars, or leave it blank.";
+  const access = String(fd.get("food_access") ?? "");
+  const food_access = FOOD_ACCESS.some((a) => a.id === access) ? access : null;
+  const typical_workout = String(fd.get("typical_workout") ?? "").trim().slice(0, 400) || null;
+  const food_recall = String(fd.get("food_recall") ?? "").trim().slice(0, 2000) || null;
 
   if (Object.keys(errors).length) return { fieldErrors: errors, error: "Please fix the highlighted fields." };
 
@@ -144,6 +151,10 @@ export async function saveProfile(_: ProfileFormState, fd: FormData): Promise<Pr
     medication_stage: stage,
     ...labs,
     conditions,
+    food_budget_week: budget != null && !Number.isNaN(budget) ? Math.round(budget) : null,
+    food_access,
+    typical_workout,
+    food_recall,
     source: hasReports ? "report+manual" : "manual",
     updated_at: nowIso(),
   };
