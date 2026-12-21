@@ -1,0 +1,20 @@
+# Never send secrets, member data or local builds to the image builder
+.env*
+data
+*.db
+*.db-*
+*.patch
+.git
+.github
+.claude
+.next
+node_modules
+mobile
+*.pptx
+*.tsbuildinfo
+.DS_Store
+**/.DS_Store
+README.md
+Dockerfile
+.dockerignore
+fly.toml

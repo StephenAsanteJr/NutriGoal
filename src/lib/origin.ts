@@ -1,5 +1,5 @@
-// The site's public address. Behind Railway's proxy, a route handler's req.url carries the internal
-// address (https://localhost:8080), so redirects and links built from it send people nowhere.
+// The site's public address. Behind the host's proxy (Fly.io), a route handler's req.url carries the internal
+// address (http://localhost:3000), so redirects and links built from it send people nowhere.
 // Prefer APP_URL, then the forwarded host the proxy passes along.
 
 export function publicOrigin(req: Request) {

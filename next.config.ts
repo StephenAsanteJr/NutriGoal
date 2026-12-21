@@ -1,6 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // The Dockerfile sets this to ship only the files the server needs. `npm start` needs a normal build.
+  output: process.env.NEXT_OUTPUT === "standalone" ? "standalone" : undefined,
   // NutriGoal pages are per-user and dynamic, so we use the standard
   // request-time rendering model rather than Cache Components.
   serverExternalPackages: ["better-sqlite3"],

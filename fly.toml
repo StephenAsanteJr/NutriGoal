@@ -1,0 +1,36 @@
+# NutriGoal on Fly.io. First-time setup: scripts/fly-first-deploy.md
+# Exactly ONE machine: SQLite lives on one volume, which can't be shared. Always deploy with --ha=false
+# and never run `fly scale count` above 1.
+app = "nutrigoal"
+primary_region = "ord" # Chicago
+kill_signal = "SIGTERM"
+kill_timeout = "30s"
+swap_size_mb = 512 # cushion for brief memory spikes; no extra charge
+
+[env]
+  NODE_ENV = "production"
+  NUTRIGOAL_DATA_DIR = "/data"
+  PORT = "3000"
+
+[[mounts]]
+  source = "nutrigoal_data"
+  destination = "/data"
+  initial_size = "1gb"
+
+[http_service]
+  internal_port = 3000
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 1 # keeps the one machine awake, so nobody waits for a cold start
+
+  [[http_service.checks]]
+    method = "GET"
+    path = "/api/health"
+    interval = "30s"
+    timeout = "5s"
+    grace_period = "20s"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "512mb"

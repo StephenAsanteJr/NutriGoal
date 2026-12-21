@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
 import { getCurrentUser, requireStaff } from "@/lib/auth";
 import { createContactRequest, sourceHash } from "@/lib/contact";
+import { clientIp } from "@/lib/client-ip";
 
 export type ContactState = { ok?: boolean; error?: string; fieldErrors?: Record<string, string> } | undefined;
 
@@ -13,7 +14,7 @@ export async function submitContact(_: ContactState, fd: FormData): Promise<Cont
   // Honeypot: real people never see or fill this field.
   if (String(fd.get("website") ?? "").trim()) return { ok: true };
   const h = await headers();
-  const ip = (h.get("x-forwarded-for") ?? "").split(",")[0].trim() || h.get("x-real-ip");
+  const ip = clientIp(h);
   const user = await getCurrentUser();
   const r = createContactRequest({
     topic: String(fd.get("topic") ?? "general"),

@@ -90,7 +90,7 @@ Copy `.env.example` to `.env.local`, fill in what you need, and restart `npm run
 | `STRIPE_SECRET_KEY` | Real Stripe Checkout for tickets, memberships and add-ons, with proof-of-payment receipts. Use a **test-mode** key (`sk_test_…`). |
 | `EPIC_CLIENT_ID` | "Connect MyChart" (SMART on FHIR). Register a free app at fhir.epic.com with Observation, AllergyIntolerance, Condition and MedicationRequest read access; the default endpoint is Epic's sandbox. If your registration has fewer scopes, set `EPIC_SCOPES` to match. |
 | `GOOGLE_PLACES_API_KEY` | Adds unverified Google Maps trainers to the 5–10 mile search. |
-| `STRIPE_WEBHOOK_SECRET` | Webhook fulfilment and membership renewals. Locally: `stripe listen --forward-to localhost:3000/api/stripe/webhook`. |
+| `STRIPE_WEBHOOK_SECRET` | Webhook fulfilment and membership renewals. Locally: `stripe listen --forward-to localhost:3000/api/stripe/webhook`. Live: a webhook endpoint at `<APP_URL>/api/stripe/webhook`. |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | "Continue with Google" (web and app). Google Cloud Console → APIs & Services → Credentials → OAuth client ID (Web application). Authorized redirect URI: `<APP_URL>/auth/oauth/google/callback`. |
 | `APPLE_CLIENT_ID`, `APPLE_TEAM_ID`, `APPLE_KEY_ID`, `APPLE_PRIVATE_KEY` | "Continue with Apple". Apple Developer → Identifiers → Services ID (= `APPLE_CLIENT_ID`) with Sign in with Apple, return URL `<APP_URL>/auth/oauth/apple/callback`; Keys → a Sign in with Apple key (`APPLE_KEY_ID`, and the .p8 file's contents as `APPLE_PRIVATE_KEY`). |
 | `SSO_ISSUER`, `SSO_CLIENT_ID`, `SSO_CLIENT_SECRET`, `SSO_LABEL` | Company single sign-on through any OpenID Connect provider (Okta, Microsoft Entra ID, Google Workspace, Auth0…). Redirect URI `<APP_URL>/auth/oauth/sso/callback`; `SSO_LABEL` is the button text, e.g. "Continue with Okta". |
@@ -121,16 +121,18 @@ Demo checkout (no Stripe key): `4242 4242 4242 4242` succeeds, `4000 0000 0000 0
 
 ---
 
-## Host it (Railway)
+## Host it (Fly.io)
 
-NutriGoal needs a running Node server and a disk for its SQLite database, so it can't run on GitHub Pages.
+NutriGoal needs a running Node server and a disk for its SQLite database, so it can't run on GitHub Pages. It runs on [Fly.io](https://fly.io) as **exactly one machine with one volume**: SQLite can't be shared between machines, so never scale past one.
 
-1. In Railway: **New Project → Deploy from GitHub repo → StephenAsanteJr/NutriGoal**. It builds with `npm run build` and starts with `npm start` (Node 22, from `.nvmrc`).
-2. Add a **Volume** to the service, mounted at `/data`.
-3. Add the variable `NUTRIGOAL_DATA_DIR=/data` so the database, uploaded reports and session secret survive redeploys. Optional: `APP_URL` (your public URL, for Stripe redirects), Stripe test-mode keys, and `ANTHROPIC_API_KEY` (leave it unset on a public demo unless you accept the usage cost; without it the assistant and voice mode use keyword rules).
-4. **Settings → Networking → Generate Domain** to get the shareable link.
+- **First time:** follow [`scripts/fly-first-deploy.md`](scripts/fly-first-deploy.md) (create the app and volume, set secrets, optionally move existing data, deploy).
+- **After that:** every push to `main` runs typecheck, lint, build and a container test, then deploys ([`.github/workflows/fly-deploy.yml`](.github/workflows/fly-deploy.yml), using the `FLY_API_TOKEN` repository secret).
+- **Configuration:** [`fly.toml`](fly.toml) (Chicago, 512 MB, always on) and the [`Dockerfile`](Dockerfile) (Node 22, Next.js standalone output). `GET /api/health` returns 200 when the database opens. About $4.92 in a 31-day month before data transfer, inside the Free plan's $5; going over $5 bills the whole month.
+- **Data:** the volume is mounted at `/data` (`NUTRIGOAL_DATA_DIR`) and holds the database, uploaded reports and backups, so they survive deploys.
+- **Secrets** (`fly secrets set`): `SESSION_SECRET`, `APP_URL` (your public URL, used for Stripe, Epic and sign-in redirects), `NUTRIGOAL_MANAGEMENT_EMAILS`, and any optional keys above. Leave `ANTHROPIC_API_KEY` unset on a public demo unless you accept the usage cost; without it the assistant and voice mode use keyword rules.
+- **Backups:** the server saves a checked copy of the database every day and keeps seven; NutriGoal management can download them from **Ops**. They're on the same volume and don't include uploaded reports, so Fly's daily volume snapshots are the second layer. Restoring either one is covered in the first-deploy guide.
 
-Set `NUTRIGOAL_MANAGEMENT_EMAILS` to the approved NutriGoal management addresses, then sign up with one of them (/signup → NutriGoal team). For a separate demo copy with sample data, deploy another service with `NUTRIGOAL_SEED_DEMO=1` and `NUTRIGOAL_DEMO_BANNER=on`. Before storing real member health information, see the compliance step below.
+Set `NUTRIGOAL_MANAGEMENT_EMAILS` to the approved NutriGoal management addresses, then sign up with one of them (/signup → NutriGoal team). For a separate demo copy with sample data, deploy another app with `NUTRIGOAL_SEED_DEMO=1` and `NUTRIGOAL_DEMO_BANNER=on`. Before storing real member health information, see the compliance step below.
 
 ## Tech stack
 - **Next.js 16** (App Router, Server Actions, Turbopack) · **React 19** · **TypeScript** · **Tailwind CSS 4**

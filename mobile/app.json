@@ -50,7 +50,7 @@
       "typedRoutes": false
     },
     "extra": {
-      "apiUrl": "https://nutrigoal-production.up.railway.app",
+      "apiUrl": "https://nutrigoal.fly.dev",
       "router": {
         "asyncRoutes": {
           "web": true
