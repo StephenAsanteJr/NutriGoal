@@ -1,0 +1,66 @@
+# Pull requests: check the code and test the container. Pushes to main: the same, then deploy to Fly.io.
+name: Fly deploy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Typecheck, lint, build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run build
+
+  container:
+    name: Container starts and keeps its data
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build -t nutrigoal .
+      - name: Start with Fly's memory limit and an empty volume, restart, and check
+        run: |
+          healthy() { for _ in $(seq 30); do curl -fsS localhost:3000/api/health && return 0; sleep 1; done; docker logs ng; return 1; }
+          docker run -d --name ng --memory 512m -p 3000:3000 -v ngdata:/data nutrigoal
+          healthy
+          # Runs as the unprivileged "node" user (uid 1000), not root
+          test "$(docker exec ng awk '/^Uid/{print $2}' /proc/1/status)" = 1000
+          version() { docker exec ng node -e "console.log(new (require('better-sqlite3'))('/data/nutrigoal.db').pragma('user_version', { simple: true }))"; }
+          before=$(version)
+          test "$before" -gt 0
+          docker exec ng sh -c 'cp /data/nutrigoal.db /data/restore.db'
+          docker restart ng
+          healthy
+          test "$(version)" = "$before"
+          docker logs ng 2>&1 | grep -F '[restore]'
+          docker stats --no-stream ng
+
+  deploy:
+    name: Deploy
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [check, container]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    concurrency: fly-deploy
+    env:
+      FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: superfly/flyctl-actions/setup-flyctl@ed8efb33836e8b2096c7fd3ba1c8afe303ebbff1 # 1.6
+      - run: flyctl deploy --remote-only --ha=false
+      - name: Confirm there is exactly one machine
+        run: test "$(flyctl machines list --json | jq length)" = 1
