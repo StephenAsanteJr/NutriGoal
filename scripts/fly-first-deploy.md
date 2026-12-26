@@ -14,13 +14,13 @@ Prices checked 2026-12-21 at [docs.fly.io/about/pricing](https://docs.fly.io/abo
 
 | | 30-day month | 31-day month |
 |---|---|---|
-| `shared-cpu-1x`, 512 MB, Chicago (base $3.69 + 25% for the region) | $4.61 | $4.77 |
+| `shared-cpu-1x`, 512 MB, Virginia | $3.69 | $3.81 |
 | 1 GB volume | $0.15 | $0.15 |
 | Snapshots (first 10 GB), shared IPv4, IPv6, certificate, image builds | $0 | $0 |
-| **Total before data transfer ($0.02/GB)** | **$4.76** | **$4.92** |
+| **Total before data transfer ($0.02/GB)** | **$3.84** | **$3.96** |
 
-That leaves room for about 4 GB of traffic in a 31-day month. For more room, change `primary_region` to `iad`
-(Virginia) **before creating the volume**: about $3.96 in a 31-day month. A volume can't change region later.
+That leaves room for about 50 GB of traffic in a 31-day month. The region is `iad` (Virginia): Chicago (`ord`) was no
+longer offered on 2026-12-26. Run `fly platform regions` for the current list. A volume can't change region later.
 
 Without a card, new accounts get $1 of credit and Fly stops machines after 5 minutes.
 
@@ -39,7 +39,7 @@ Add a card under **Billing** in the Fly dashboard.
 ## 2. Create the app (no deploy yet)
 
 ```bash
-fly launch --no-deploy --copy-config --name nutrigoal --region ord --ha=false
+fly launch --no-deploy --copy-config --name nutrigoal --region iad --ha=false
 ```
 
 Say **no** to a database, Redis or other extras. Then run `git diff fly.toml Dockerfile` and undo anything
@@ -49,7 +49,7 @@ in `fly.toml`, `APP_URL` (step 4) and `apiUrl` in `mobile/app.json`.
 ## 3. Create the volume (exactly one)
 
 ```bash
-fly volumes create nutrigoal_data --region ord --size 1 --app nutrigoal
+fly volumes create nutrigoal_data --region iad --size 1 --app nutrigoal
 ```
 
 Fly warns that one volume means no failover. That's expected: SQLite needs a single machine, so answer yes.
@@ -108,7 +108,7 @@ Lower is fine: the app upgrades the database when it starts.
 **Upload** through a temporary machine, because the app isn't running yet:
 
 ```bash
-fly machine run node:22-bookworm-slim sleep 3600 --app nutrigoal --region ord --name upload --volume nutrigoal_data:/data
+fly machine run node:22-bookworm-slim sleep 3600 --app nutrigoal --region iad --name upload --volume nutrigoal_data:/data
 ```
 
 ```bash
@@ -215,7 +215,7 @@ fly volumes snapshots list <volume-id>
 ```
 
 ```bash
-fly volumes create nutrigoal_data --snapshot-id <snapshot-id> --region ord --size 1 --app nutrigoal
+fly volumes create nutrigoal_data --snapshot-id <snapshot-id> --region iad --size 1 --app nutrigoal
 ```
 
 A volume can't be swapped on an existing machine, so replace the machine. The site is down for a minute:
