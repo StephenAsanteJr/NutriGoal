@@ -5,6 +5,7 @@ import { MIN_GROUP } from "@/lib/enterprise";
 import { TierCards } from "@/components/enterprise/TierCards";
 import { QuoteButton } from "@/components/ContactForm";
 import { IconBadge, type IconName } from "@/components/art/Icons";
+import { Scene } from "@/components/scene/Scene";
 import { OrgArt } from "@/components/art/OrgArt";
 
 export const metadata: Metadata = {
@@ -23,24 +24,25 @@ const STEPS = [
 export default function Enterprise() {
   return (
     <div className="min-h-screen bg-white">
-      <header className="bg-ink text-white">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6">
+      <header className="relative overflow-hidden bg-ink text-white">
+        <Scene kind="office" span={6.5} poster="/art/office.webp" className="scene-office" priority control />
+        <div className="relative mx-auto flex h-16 max-w-7xl items-center justify-between px-6">
           <Logo tone="light" suffix="For organizations" />
           <nav className="flex items-center gap-4 text-sm font-bold">
             <Link href="/login" className="hover:text-bcg-fresh">Sign in</Link>
             <QuoteButton label="Get a quote" className="btn-primary !py-2" />
           </nav>
         </div>
-        <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 px-6 pb-14 pt-10 lg:grid-cols-[1.25fr_1fr]">
+        <div className="relative mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 px-6 pb-14 pt-10 lg:grid-cols-[1.25fr_1fr]">
           <div>
           <div className="text-[11px] font-bold uppercase tracking-[0.14em] text-bcg-fresh">Enterprise</div>
           <h1 className="font-display mt-3 max-w-3xl text-5xl leading-tight">Better workforce health starts with nutrition, and with you</h1>
-          <p className="mt-4 max-w-2xl text-white/80">
+          <p className="mt-4 max-w-2xl text-white/90">
             Enhance employee wellness and health by first targeting what everything else is built on: what people eat. Through NutriGoal, your
             organization becomes the first champion of your people&apos;s nutrition, with plans written by licensed physicians and dietitians.
             The result: a happier, healthier, more productive workforce.
           </p>
-          <p className="mt-3 max-w-2xl text-sm text-white/60">You see de-identified progress. You never see a name, a weight or a diagnosis.</p>
+          <p className="mt-3 max-w-2xl text-sm text-white/80">You see de-identified progress. You never see a name, a weight or a diagnosis.</p>
           <div className="mt-6 flex flex-wrap gap-3">
             <QuoteButton />
             <Link href="/signup?role=org" className="btn-outline !border-white/40 !bg-transparent !text-white hover:!bg-white/10">Open an organization account</Link>

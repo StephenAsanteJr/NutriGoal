@@ -3,11 +3,11 @@ import { TICKET_STATUS, type TicketStatus } from "@/lib/domain";
 
 export function PageHeader({ eyebrow, title, children, actions }: { eyebrow?: string; title: string; children?: ReactNode; actions?: ReactNode }) {
   return (
-    <div className="mb-6 flex flex-wrap items-end justify-between gap-4 sm:mb-8">
+    <div className="page-band mb-6 flex flex-wrap items-end justify-between gap-4 sm:mb-8">
       <div className="max-w-3xl">
-        {eyebrow && <div className="eyebrow mb-2">{eyebrow}</div>}
-        <h1 className="font-display text-3xl leading-tight text-ink sm:text-4xl">{title}</h1>
-        {children && <div className="mt-2 text-[15px] text-slate">{children}</div>}
+        {eyebrow && <div className="eyebrow mb-2 !text-bcg-fresh">{eyebrow}</div>}
+        <h1 className="font-display text-3xl leading-tight text-white sm:text-4xl">{title}</h1>
+        {children && <div className="mt-2 text-[15px] text-white/90">{children}</div>}
       </div>
       {actions && <div className="flex gap-3">{actions}</div>}
     </div>

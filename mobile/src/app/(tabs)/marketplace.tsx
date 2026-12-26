@@ -1,4 +1,4 @@
-import { Linking } from "react-native";
+import { Image, Linking, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useData } from "@/lib/useData";
 import { useSession } from "@/lib/session";
@@ -23,6 +23,13 @@ const NATIONAL: Record<string, { label: string; icon: IconName }> = {
   pharmacy: { label: "Pharmacies", icon: "medkit" },
 };
 
+/** The same partner shopfronts as the website's marketplace section. */
+const Street = () => (
+  <View style={{ aspectRatio: 2.9, borderRadius: 14, overflow: "hidden", marginTop: 4, marginBottom: 12 }}>
+    <Image source={require("../../../assets/scene-street.jpg")} accessible={false} resizeMode="cover" style={{ width: "100%", height: "100%" }} />
+  </View>
+);
+
 export default function Marketplace() {
   const { data } = useData<M>("marketplace");
   const { call } = useSession();
@@ -34,6 +41,7 @@ export default function Marketplace() {
     return (
       <Screen tab>
         <Title>Marketplace</Title>
+      <Street />
         <Body muted>Trainers within 5–10 miles, tracking-app picks, grocers, pharmacies and add-ons open with your first goal ticket or a membership.</Body>
         <HighlightCard icon="lock-open" kicker="Unlock the marketplace" title="Send a goal ticket" subtitle="$49.99 for your first ticket this month, and the marketplace opens with it" action="Start" onPress={() => router.push("/new-ticket")} />
         <SectionLabel>Or</SectionLabel>
@@ -46,6 +54,7 @@ export default function Marketplace() {
   return (
     <Screen tab>
       <Title>Marketplace</Title>
+      <Street />
 
       <SectionLabel>Trainers near you</SectionLabel>
       {data.location ? (

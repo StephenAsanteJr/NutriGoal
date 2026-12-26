@@ -9,6 +9,7 @@ import { C, serif } from "@/lib/theme";
 import { dueText, firstName, greeting, initials, useHome, type ClinicianHome, type ManagerHome, type MemberHome, type OrgHome } from "@/lib/home";
 import { Body, Button, Card, ErrorText, Loading, Screen } from "@/components/UI";
 import { Badge, HighlightCard, Meter, Row, RowGroup, SectionLabel } from "@/components/Rows";
+import { SceneBackdrop } from "@/components/Art";
 import { Character } from "@/components/Character";
 
 type Go = (path: string) => void;
@@ -30,10 +31,10 @@ export default function HomeTab() {
     data.role === "member" ? "What are we working on today?" : data.role === "clinician" ? "Who needs a plan today?" : data.role === "org_manager" ? "How are your people doing?" : "How is NutriGoal doing?";
 
   return (
-    <Screen tab>
+    <Screen tab backdrop={<SceneBackdrop source={require("../../../assets/scene-home.jpg")} ratio={0.625} />}>
       {/* Greeting row: name on the left, alerts bell and account avatar on the right */}
       <View style={{ flexDirection: "row", alignItems: "center", marginTop: 4 }}>
-        <Text style={{ flex: 1, color: C.muted, fontSize: 14 }}>{greeting()}, {firstName(data.name)}</Text>
+        <Text style={{ flex: 1, color: "rgba(255,255,255,0.9)", fontSize: 14 }}>{greeting()}, {firstName(data.name)}</Text>
         <Pressable onPress={() => go("/alerts")} accessibilityRole="button" accessibilityLabel={`Alerts${data.unread ? `, ${data.unread} unread` : ""}`} style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: C.white, borderWidth: 1, borderColor: C.line, alignItems: "center", justifyContent: "center", marginRight: 8 }}>
           <Ionicons name="notifications-outline" size={20} color={C.ink} />
           {data.unread > 0 && (
@@ -46,7 +47,7 @@ export default function HomeTab() {
           <Text style={{ color: C.white, fontWeight: "800" }}>{initials(data.name)}</Text>
         </Pressable>
       </View>
-      <Text style={{ fontFamily: serif, fontSize: 28, lineHeight: 34, color: C.ink, marginTop: 6 }}>{question}</Text>
+      <Text style={{ fontFamily: serif, fontSize: 28, lineHeight: 34, color: C.white, marginTop: 6 }}>{question}</Text>
 
       {data.role === "member" && <Member d={data} go={go} web={web} />}
       {data.role === "clinician" && <Clinician d={data} go={go} web={web} />}

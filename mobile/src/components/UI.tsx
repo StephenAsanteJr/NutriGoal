@@ -1,11 +1,35 @@
+import { useState } from "react";
+import { StatusBar } from "expo-status-bar";
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View, type TextInputProps } from "react-native";
 import { Text, TextInput } from "@/components/AppText";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { C, serif } from "@/lib/theme";
 
-/** `tab` screens sit under no header and above the tab bar, so they pad the top (status bar) instead of the bottom. */
-export function Screen({ children, scroll = true, tab }: { children: React.ReactNode; scroll?: boolean; tab?: boolean }) {
+/**
+ * `tab` screens sit under no header and above the tab bar, so they pad the top (status bar) instead of the bottom.
+ * `backdrop` puts a picture behind the top of the screen, under the status bar; it scrolls away with the content.
+ */
+export function Screen({ children, scroll = true, tab, backdrop }: { children: React.ReactNode; scroll?: boolean; tab?: boolean; backdrop?: React.ReactNode }) {
+  const insets = useSafeAreaInsets();
+  const [scrolled, setScrolled] = useState(false);
   const inner = <View style={s.inner}>{children}</View>;
+  if (backdrop)
+    return (
+      <View style={s.screen}>
+        <StatusBar style={scrolled ? "dark" : "light"} />
+        <ScrollView
+          contentContainerStyle={{ paddingTop: insets.top, paddingBottom: 40 }}
+          keyboardShouldPersistTaps="handled"
+          bounces={false}
+          scrollEventThrottle={32}
+          onScroll={(e) => setScrolled(e.nativeEvent.contentOffset.y > 90)}
+        >
+          {backdrop}
+          {inner}
+        </ScrollView>
+        {scrolled && <View style={{ position: "absolute", top: 0, left: 0, right: 0, height: insets.top, backgroundColor: C.mist }} />}
+      </View>
+    );
   return (
     <SafeAreaView edges={tab ? ["top"] : ["bottom"]} style={s.screen}>
       {scroll ? <ScrollView contentContainerStyle={{ paddingBottom: 40 }} keyboardShouldPersistTaps="handled">{inner}</ScrollView> : inner}
@@ -68,7 +92,7 @@ const s = StyleSheet.create({
   title: { fontFamily: serif, fontSize: 30, color: C.ink, marginBottom: 6 },
   eyebrow: { color: C.red, fontWeight: "800", fontSize: 11, letterSpacing: 1.6, textTransform: "uppercase", marginBottom: 6 },
   body: { color: C.slate, fontSize: 15, lineHeight: 21 },
-  card: { borderWidth: 1, borderRadius: 14, padding: 16, marginVertical: 8 },
+  card: { borderWidth: 1, borderRadius: 14, padding: 16, marginVertical: 8, shadowColor: C.ink, shadowOpacity: 0.08, shadowRadius: 12, shadowOffset: { width: 0, height: 6 }, elevation: 2 },
   button: { borderRadius: 999, paddingVertical: 14, paddingHorizontal: 20, alignItems: "center", marginVertical: 6 },
   buttonText: { color: C.white, fontWeight: "800", fontSize: 15 },
   label: { color: C.ink, fontWeight: "700", fontSize: 13, marginBottom: 6 },

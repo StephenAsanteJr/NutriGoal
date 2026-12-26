@@ -4,6 +4,7 @@ import { Logo, LogoLockup } from "@/components/Logo";
 import { getCurrentUser, homeFor } from "@/lib/auth";
 import { PRICES, SUPPORT_PACK, money } from "@/lib/domain";
 import { Icon, IconBadge, type IconName } from "@/components/art/Icons";
+import { Scene } from "@/components/scene/Scene";
 import { HeroArt } from "@/components/art/HeroArt";
 import { GoalGuide, GuideLauncherButton } from "@/components/GoalGuide";
 
@@ -68,17 +69,7 @@ export default async function Landing() {
 
       {/* Hero */}
       <section className="relative overflow-hidden bg-ink pb-24 pt-40 text-white">
-        <svg className="pointer-events-none absolute -right-40 -top-24 h-[720px] w-[720px] opacity-30" viewBox="0 0 400 400" aria-hidden>
-          {/* Alternating BCG green and Bain red rings */}
-          {[
-            [190, "#21BF61"],
-            [150, "#CC0000"],
-            [110, "#96F878"],
-            [70, "#CC0000"],
-          ].map(([r, c]) => (
-            <circle key={r} cx="200" cy="200" r={r} fill="none" stroke={c as string} strokeWidth="1" />
-          ))}
-        </svg>
+        <Scene kind="valley" view="hero" poster="/art/hero.webp" posterTall="/art/tall.webp" className="scene-hero" priority control />
         <div className="relative mx-auto grid grid-cols-1 max-w-7xl gap-12 px-6 lg:grid-cols-[1.2fr_1fr]">
           <div>
             <div className="text-[11px] font-bold uppercase tracking-[0.16em] text-bcg-fresh">Real people. Proven methods. No AI slop.</div>
@@ -87,7 +78,7 @@ export default async function Landing() {
               <br />
               by the ticket.
             </h1>
-            <p className="mt-6 max-w-xl text-lg text-white/80">
+            <p className="mt-6 max-w-xl text-lg text-white/90">
               Send in one nutrition goal at a time. A licensed physician or registered dietitian reads it and writes back a plan in
               their own words, using methods they&apos;ve already proven in practice, within 48 hours.
             </p>
@@ -95,7 +86,7 @@ export default async function Landing() {
               <Link href="/signup" className="btn-primary !px-7 !py-3 text-base">Create your free account</Link>
               <a href="#how" className="btn !border !border-white/40 !px-7 !py-3 text-base text-white hover:bg-white/10">See how it works</a>
             </div>
-            <p className="mt-4 text-xs text-white/50">Free to sign up and build your profile. Pay only when you send a ticket.</p>
+            <p className="mt-4 text-xs text-white/75">Free to sign up and build your profile. Pay only when you send a ticket.</p>
           </div>
 
           <div className="relative mx-auto w-full max-w-[440px] lg:max-w-none" data-reveal style={{ ["--d" as string]: "150ms" }}>
@@ -110,7 +101,7 @@ export default async function Landing() {
               ["coin", money(PRICES.ticketOneTime), "first ticket each month, intake review included"],
               ["stethoscope", "0", "AI-written plans: a credentialed person writes and signs every one"],
             ] as [IconName, string, string][]).map(([icon, k, v], i) => (
-              <div key={k} className="group bg-ink/80 p-6" data-reveal style={{ ["--d" as string]: `${i * 90}ms` }}>
+              <div key={k} className="group bg-ink/75 p-6 backdrop-blur-md" data-reveal style={{ ["--d" as string]: `${i * 90}ms` }}>
                 <IconBadge name={icon} tone="dark" size="sm" />
                 <div className="font-display mt-3 text-4xl text-white">{k}</div>
                 <div className="mt-1 text-sm text-white/70">{v}</div>
@@ -201,7 +192,7 @@ export default async function Landing() {
       </section>
 
       {/* Benefits */}
-      <section id="benefits" className="border-b border-line bg-mist py-20">
+      <section id="benefits" className="fields border-b border-line bg-mist py-20">
         <div className="mx-auto max-w-7xl px-6">
           <div className="eyebrow">Benefits of NutriGoal</div>
           <h2 className="font-display mt-3 max-w-3xl text-4xl leading-tight">Expert nutrition help that fits your life and your budget</h2>
@@ -264,7 +255,7 @@ export default async function Landing() {
       </section>
 
       {/* Two ways in */}
-      <section className="bg-mist py-20">
+      <section className="fields bg-mist py-20">
         <div className="mx-auto grid grid-cols-1 max-w-7xl gap-10 px-6 lg:grid-cols-[1fr_1.4fr]">
           <div>
             <div className="eyebrow">Your build</div>
@@ -322,7 +313,10 @@ export default async function Landing() {
       </section>
 
       {/* Partners */}
-      <section id="partners" className="bg-ink py-20 text-white">
+      <section id="partners" className="bg-ink pb-20 text-white">
+        <div className="relative mb-12 h-[clamp(170px,34vw,480px)] overflow-hidden">
+          <Scene kind="street" span={9.6} poster="/art/street.webp" className="scene-street" />
+        </div>
         <div className="mx-auto grid grid-cols-1 max-w-7xl gap-10 px-6 lg:grid-cols-2">
           <div>
             <div className="text-[11px] font-bold uppercase tracking-[0.16em] text-bcg-fresh">Verified partner marketplace</div>

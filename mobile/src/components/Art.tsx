@@ -3,7 +3,8 @@
 // "Reduce motion" setting is on.
 import { useEffect, useState } from "react";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { AccessibilityInfo, Animated, Easing, View, type StyleProp, type ViewStyle } from "react-native";
+import { AccessibilityInfo, Animated, Easing, StyleSheet, View, useWindowDimensions, type ImageSourcePropType, type StyleProp, type ViewStyle } from "react-native";
+import Svg, { Path } from "react-native-svg";
 import { Text } from "@/components/AppText";
 import { C } from "@/lib/theme";
 import type { IconName } from "./Rows";
@@ -34,6 +35,61 @@ export function Floaty({ children, delay = 0, distance = 6, duration = 2600, sty
     return () => loop.stop();
   }, [reduce, v, delay, duration]);
   return <Animated.View style={[style, { transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [0, -distance] }) }] }]}>{children}</Animated.View>;
+}
+
+/**
+ * The website's valley at sunrise behind the top of a screen: a still from the same 3D scene that drifts slowly
+ * and fades into the page colour. Drawn with plain images and SVG so it runs in Expo Go.
+ */
+export function SceneBackdrop({ source, ratio, plane }: { source: ImageSourcePropType; ratio: number; plane?: boolean }) {
+  const reduce = useReduceMotion();
+  const { width: screen } = useWindowDimensions();
+  const width = screen, height = Math.min(screen, 640) * ratio;
+  const [drift] = useState(() => new Animated.Value(0));
+  const [fly] = useState(() => new Animated.Value(0));
+  useEffect(() => {
+    if (reduce) return;
+    const ease = Easing.inOut(Easing.sin);
+    const loops = [
+      Animated.loop(Animated.sequence([
+        Animated.timing(drift, { toValue: 1, duration: 16000, easing: ease, useNativeDriver: true }),
+        Animated.timing(drift, { toValue: 0, duration: 16000, easing: ease, useNativeDriver: true }),
+      ])),
+      ...(plane ? [Animated.loop(Animated.sequence([Animated.delay(1200), Animated.timing(fly, { toValue: 1, duration: 9000, easing: Easing.inOut(Easing.quad), useNativeDriver: true }), Animated.delay(5000)]))] : []),
+    ];
+    loops.forEach((l) => l.start());
+    return () => loops.forEach((l) => l.stop());
+  }, [reduce, drift, fly, plane]);
+  return (
+    <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ position: "absolute", top: 0, left: 0, width, height, overflow: "hidden" }}>
+      <Animated.Image
+        source={source}
+        resizeMode="cover"
+        style={[StyleSheet.absoluteFill, { width, height, transform: [{ scale: drift.interpolate({ inputRange: [0, 1], outputRange: [1.02, 1.09] }) }, { translateX: drift.interpolate({ inputRange: [0, 1], outputRange: [-5, 5] }) }] }]}
+      />
+      {plane && !reduce && (
+        <Animated.View
+          style={{
+            position: "absolute", left: 0, top: 0,
+            opacity: fly.interpolate({ inputRange: [0, 0.08, 0.9, 1], outputRange: [0, 1, 1, 0] }),
+            transform: [
+              { translateX: fly.interpolate({ inputRange: [0, 1], outputRange: [-60, width * 0.72] }) },
+              { translateY: fly.interpolate({ inputRange: [0, 0.35, 0.7, 1], outputRange: [height * 0.52, height * 0.5, height * 0.34, height * 0.14] }) },
+              { rotate: fly.interpolate({ inputRange: [0, 0.35, 0.7, 1], outputRange: ["6deg", "-4deg", "-20deg", "-24deg"] }) },
+            ],
+          }}
+        >
+          <Svg width={74} height={26} viewBox="0 0 74 26">
+            <Path d="M2 9 C14 6 24 12 40 10" stroke="#ffffff" strokeOpacity={0.5} strokeWidth={1.4} fill="none" strokeLinecap="round" />
+            <Path d="M6 18 C18 21 26 14 40 16" stroke="#ffffff" strokeOpacity={0.4} strokeWidth={1.4} fill="none" strokeLinecap="round" />
+            <Path d="M72 9 L38 3 L46 12 Z" fill="#ffffff" />
+            <Path d="M72 9 L46 12 L42 23 Z" fill="#f3ddc4" />
+            <Path d="M72 9 L46 12 L47 17 Z" fill={C.red} />
+          </Svg>
+        </Animated.View>
+      )}
+    </View>
+  );
 }
 
 const TONE = { green: { bg: C.greenTint, fg: C.greenDeep }, red: { bg: C.redTint, fg: C.red }, white: { bg: C.white, fg: C.greenDeep }, whiteRed: { bg: C.white, fg: C.red } } as const;
@@ -81,8 +137,8 @@ export function HeroCluster() {
   ];
   return (
     <View style={{ height: 170, alignItems: "center", justifyContent: "center", marginTop: 6 }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      <View style={{ position: "absolute", width: 150, height: 150, borderRadius: 75, borderWidth: 1, borderColor: C.line }} />
-      <View style={{ position: "absolute", width: 210, height: 210, borderRadius: 105, borderWidth: 1, borderColor: C.line, opacity: 0.6 }} />
+      <View style={{ position: "absolute", width: 150, height: 150, borderRadius: 75, borderWidth: 1, borderColor: "rgba(255,255,255,0.55)" }} />
+      <View style={{ position: "absolute", width: 210, height: 210, borderRadius: 105, borderWidth: 1, borderColor: "rgba(255,255,255,0.35)" }} />
       <Floaty distance={5} duration={3200}>
         <IconBubble icon="nutrition" tone="green" size={86} />
       </Floaty>

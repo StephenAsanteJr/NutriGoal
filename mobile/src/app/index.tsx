@@ -9,7 +9,7 @@ import { useSession } from "@/lib/session";
 import { C } from "@/lib/theme";
 import { Body, Button, Card, ErrorText, Field, Loading, Screen } from "@/components/UI";
 import { Row, RowGroup, SectionLabel } from "@/components/Rows";
-import { HeroCluster } from "@/components/Art";
+import { HeroCluster, SceneBackdrop } from "@/components/Art";
 
 export default function Index() {
   const { token, ready } = useSession();
@@ -79,7 +79,7 @@ function SignIn() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   return (
-    <Screen tab>
+    <Screen tab backdrop={<SceneBackdrop source={require("../../assets/scene-signin.jpg")} ratio={0.907} plane />}>
       <HeroCluster />
       <View style={{ alignItems: "center", marginTop: 4, marginBottom: 18 }}>
         <Image source={require("../../assets/brand-mark.png")} style={{ width: 56, height: 56 }} />
@@ -87,7 +87,7 @@ function SignIn() {
           <Text style={{ color: C.ink }}>NUTRI </Text>
           <Text style={{ color: C.greenDeep }}>GOAL</Text>
         </Text>
-        <Text style={{ color: C.muted, fontSize: 11, letterSpacing: 2, marginTop: 4 }}>
+        <Text style={{ color: C.slate, fontSize: 11, letterSpacing: 2, marginTop: 4 }}>
           HEALTH <Text style={{ color: C.green }}>•</Text> BALANCE <Text style={{ color: C.red }}>•</Text> SUCCESS
         </Text>
       </View>

@@ -44,13 +44,15 @@ export function SectionLabel({ children }: { children: React.ReactNode }) {
 export function RowGroup({ children }: { children: React.ReactNode }) {
   const items = (Array.isArray(children) ? children : [children]).flat().filter(Boolean);
   return (
-    <View style={s.group}>
-      {items.map((child, i) => (
-        <View key={i}>
-          {i > 0 && <View style={s.divider} />}
-          {child}
-        </View>
-      ))}
+    <View style={s.lift}>
+      <View style={s.group}>
+        {items.map((child, i) => (
+          <View key={i}>
+            {i > 0 && <View style={s.divider} />}
+            {child}
+          </View>
+        ))}
+      </View>
     </View>
   );
 }
@@ -139,6 +141,7 @@ export function Meter({ label, value, target, unit, mode = "min" }: { label: str
 
 const s = StyleSheet.create({
   section: { color: C.ink, fontWeight: "800", fontSize: 16, marginTop: 22, marginBottom: 10 },
+  lift: { backgroundColor: C.white, borderRadius: 18, shadowColor: C.ink, shadowOpacity: 0.08, shadowRadius: 12, shadowOffset: { width: 0, height: 6 }, elevation: 2 },
   group: { backgroundColor: C.white, borderRadius: 18, borderWidth: 1, borderColor: C.line, overflow: "hidden" },
   divider: { height: StyleSheet.hairlineWidth, backgroundColor: C.line, marginLeft: 64 },
   row: { flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 14, paddingVertical: 12 },

@@ -114,6 +114,13 @@ Typeface: **Oswald** everywhere on the website and in the app (the app loads it 
 
 Stripe test card: `4242 4242 4242 4242`, any future expiry, any CVC.
 
+### Landscape and shopfront art
+The home hero, sign-in panel, organization header and partner section sit on scenes drawn in code ([`src/components/scene/`](src/components/scene)): a valley at sunrise with a paper-plane goal ticket heading for the summit, a row of partner shops, and an office building. There are no stock photos, AI images or 3D libraries.
+
+- **Stills first:** every visitor gets a small WebP from `public/art/`. The live WebGL2 version replaces it only on computers with a mouse and a wide window. Phones, "reduce motion", data saver and older devices keep the still. Live scenes stop when off screen, lower their own resolution if they run slowly, and have a **Pause motion** button.
+- **Terrain:** `node scripts/art/make-terrain.mjs` rebuilds `public/art/terrain.bin` (eroded height map) and `public/art/fields.svg` (the faint field pattern). It is seeded, so it gives the same valley every time.
+- **App:** the same scenes as pictures in `mobile/assets/scene-*.jpg`, moved with React Native's own animation (`SceneBackdrop` in `mobile/src/components/Art.tsx`), so the app still runs in Expo Go.
+
 ### Demo data (local development only)
 `NUTRIGOAL_SEED_DEMO=1` on a fresh database loads fictional members, clinicians, a NutriGoal management account and sample partners (password **`NutriGoal-demo-2026`**, see [`src/lib/seed.ts`](src/lib/seed.ts)). Production never loads it, and migration v10 removed it from existing databases.
 
